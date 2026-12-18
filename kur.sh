@@ -58,15 +58,18 @@ sudo -u kripto bash -c '
   git -C repo push -q --dry-run origin HEAD && echo "kripto-izleme yazma: TAMAM"'
 
 baslik "5/6 Telegram"
-if sudo grep -q '^TELEGRAM_BOT_TOKEN=.\+' /etc/kripto/ortam; then
+if sudo grep -Eq '^TELEGRAM_BOT_TOKEN=[0-9]+:[A-Za-z0-9_-]+$' /etc/kripto/ortam && sudo grep -Eq '^TELEGRAM_CHAT_ID=-?[0-9]+$' /etc/kripto/ortam; then
   echo "Zaten dolu, atlandi."
 else
   echo "Render -> borsa-asistan-bot -> Environment sayfasindaki degerleri yapistir (ekranda gorunmez)."
   read -rsp "TELEGRAM_BOT_TOKEN: " TOK; echo
   read -rsp "TELEGRAM_CHAT_ID (senin ozel sohbetin): " CID; echo
+  # yapistirma kacis karakterlerini (^[[200~ vb.) ve bosluklari temizle
+  TOK=$(printf '%s' "$TOK" | sed 's/\x1b\[20[01]~//g' | tr -cd 'A-Za-z0-9:_-')
+  CID=$(printf '%s' "$CID" | sed 's/\x1b\[20[01]~//g' | tr -cd '0-9-')
   printf 'TELEGRAM_BOT_TOKEN=%s\nTELEGRAM_CHAT_ID=%s\n' "$TOK" "$CID" | sudo tee /etc/kripto/ortam >/dev/null
   KOD_HTTP=$(curl -s -o /dev/null -w '%{http_code}' --config - <<<"url = \"https://api.telegram.org/bot$TOK/sendMessage\"" \
-    --data-urlencode "chat_id=$CID" --data-urlencode "text=🪙 Kripto sunucusu kuruldu, deneme mesaji.")
+    --data-urlencode "chat_id=$CID" --data-urlencode "text=🪙 Kripto sunucusu kuruldu, deneme mesaji." || true)
   unset TOK CID
   [ "$KOD_HTTP" = 200 ] && echo "Telegram deneme mesaji gonderildi: TAMAM" || echo "UYARI: Telegram cevabi $KOD_HTTP (token/chat id yanlis olabilir; tekrar calistirmak icin: sudo nano /etc/kripto/ortam)"
 fi
