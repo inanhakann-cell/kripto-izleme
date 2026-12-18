@@ -15,7 +15,8 @@ if ! sudo test -f /var/lib/kripto/.ssh/id_ed25519; then
   [ -f ~/.ssh/kripto_durum ] || ssh-keygen -q -t ed25519 -N "" -f ~/.ssh/kripto_durum -C kripto-vps-durum
 fi
 grep -q '^github.com' ~/.ssh/known_hosts 2>/dev/null || ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
-dene() { ssh -T -i "$1" -o IdentitiesOnly=yes -o BatchMode=yes git@github.com 2>&1 | grep -q "successfully authenticated"; }
+# ssh -T basarida da 1 doner; pipefail yuzunden boru yerine ciktiyi yakala
+dene() { local o; o=$(ssh -T -i "$1" -o IdentitiesOnly=yes -o BatchMode=yes git@github.com 2>&1 || true); [[ $o == *"successfully authenticated"* ]] || { echo "($o)"; return 1; }; }
 until dene ~/.ssh/kripto_kod; do
   echo
   echo "A) github.com/inanhakann-cell/arac-evrak/settings/keys -> Add deploy key"
