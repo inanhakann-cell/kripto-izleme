@@ -55,7 +55,7 @@ sudo -u kripto bash -c '
   grep -q "^github.com" ~/.ssh/known_hosts 2>/dev/null || ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
   [ -d repo/.git ] || git clone -q '"$DURUM"' repo
   git -C repo config user.name kripto-vps && git -C repo config user.email kripto-vps@localhost
-  git -C repo push -q --dry-run origin HEAD && echo "kripto-izleme yazma: TAMAM"'
+  git -C repo pull -q --rebase && git -C repo push -q --dry-run origin HEAD && echo "kripto-izleme yazma: TAMAM"'
 
 baslik "5/6 Telegram"
 if sudo grep -Eq '^TELEGRAM_BOT_TOKEN=[0-9]+:[A-Za-z0-9_-]+$' /etc/kripto/ortam && sudo grep -Eq '^TELEGRAM_CHAT_ID=-?[0-9]+$' /etc/kripto/ortam; then
