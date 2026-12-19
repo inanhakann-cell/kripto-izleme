@@ -46,6 +46,9 @@ Masaüstü (Windows): https://github.com/inanhakann-cell/kripto-izleme/releases/
    - Solda WS durumu, akış sayısı ve dakikadaki tik sayısı.
    - Sağdan sola kayan ≥ 25.000 $ likidasyonlar (örnek: `⚡ BTC $142K LONG LİKİDASYON`). Yalnız U30, BTC ve ETH gösterilir; 30 dakikadan eski olanlar düşer.
 
+## Açık işlemler kartı
+Kokpitin altında, salt okunur. Üstte son 03:05 kararının kayan şeridi var: açılan (▲/▼), yön değiştiren (⇄) ve kapanan (✕) pozisyonlar. Altta açık pozisyonların sabit tablosu var: yön, ağırlık, giriş günü, canlı K/Z ve katkı; satırlar katkıya göre sıralı. Bir satıra dokununca grafik ve röntgen açılır. Emir verme alanı yok: panel bilinçli olarak salt okunurdur.
+
 ## Doğrulama
 - Playwright testleri: `kokpit_test` 68 kontrol; `rontgen`, `jarvis`, `kayit` ve `terazi` regresyon takımları. Hepsi geçti.
 - Ekran kontrolleri: 1366×768, 1920×1080, 390×844 (mobil) ve açık tema. Taşma ya da sayfa hatası yok.

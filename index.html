@@ -429,6 +429,36 @@ body{padding-bottom:26px}.jk{bottom:38px}
 .baloncuk::after{background:conic-gradient(from 0deg,transparent 0deg,transparent 340deg,rgba(34,211,238,.07) 359.4deg,rgba(103,232,249,.42) 359.6deg,transparent 360deg)!important}
 @media (prefers-reduced-motion:reduce){.dd-yay.pasif .isaret,.kbant.pasif .imlec{animation:none!important}}
 
+/* ---- açık işlemler ---- */
+.islem-kart{margin-top:18px;padding:0;overflow:hidden}
+.islem-kart[hidden]{display:none}
+.islem-ozet{font-size:12.5px;color:var(--soluk);white-space:nowrap}.islem-ozet .y{color:var(--yesil-k)}.islem-ozet .k{color:var(--kirmizi-k)}
+.islem-serit{position:relative;height:38px;display:flex;align-items:center;overflow:hidden;border-bottom:1px solid var(--cizgi);background:linear-gradient(90deg,rgba(45,212,191,.06),transparent 30%,transparent 70%,rgba(45,212,191,.06));font-size:12.5px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.islem-serit .kayan{padding-left:0;animation-name:kay}
+.islem-serit .is{display:inline-flex;align-items:center;gap:6px;margin:0 6px;padding:3px 10px;border-radius:999px;border:1px solid var(--cizgi);cursor:pointer;color:var(--yazi)}
+.islem-serit .is em{font-style:normal;color:var(--soluk)}
+.islem-serit .is.L{border-color:rgba(34,197,94,.45);background:rgba(34,197,94,.08)}.islem-serit .is.L b{color:var(--yesil-k)}
+.islem-serit .is.S{border-color:rgba(244,63,94,.45);background:rgba(244,63,94,.08)}.islem-serit .is.S b{color:var(--kirmizi-k)}
+.islem-serit .is.kapa{opacity:.75}.islem-serit .is.kapa b{color:var(--soluk)}
+.islem-serit .bas{margin:0 10px 0 18px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#2dd4bf}
+.islem-serit .ay{color:var(--cok-soluk);font-size:8px;margin:0 2px}
+.islem-serit .bos{display:inline-flex;align-items:center;gap:8px;padding-left:20px;color:var(--soluk)}.islem-serit .bos i{width:6px;height:6px;border-radius:50%;background:#2dd4bf;box-shadow:0 0 6px #2dd4bf;animation:ekgNabiz 2s ease-in-out infinite}
+:root[data-theme=dark] .islem-serit .is.L{box-shadow:0 0 10px rgba(34,197,94,.15)}:root[data-theme=dark] .islem-serit .is.S{box-shadow:0 0 10px rgba(244,63,94,.15)}
+.islem-serit:hover .kayan{animation-play-state:paused}
+.islem-kap{max-height:380px;overflow:auto}
+@media (min-width:641px){.islem-tablo{table-layout:fixed}.islem-tablo th:nth-child(1){width:15%}.islem-tablo th:nth-child(2){width:13%}.islem-tablo th:nth-child(3){width:24%}.islem-tablo th:nth-child(4){width:18%}.islem-tablo th:nth-child(5),.islem-tablo th:nth-child(6){width:15%}.islem-tablo th:nth-child(5),.islem-tablo td:nth-child(5){text-align:right}.agbar{width:min(110px,45%)}}
+.islem-tablo thead th{position:sticky;top:0;z-index:1;background:var(--kart)}
+.islem-tablo tbody tr{cursor:pointer;transition:background .15s}
+.islem-tablo tbody tr:hover,.islem-tablo tbody tr:focus-visible{background:rgba(45,212,191,.06);outline:none}
+.islem-tablo td{vertical-align:middle}.islem-tablo td.y,.islem-tablo .y{color:var(--yesil-k)}.islem-tablo td.k,.islem-tablo .k{color:var(--kirmizi-k)}
+.islem-tablo small{color:var(--soluk)}.ic-coin{font-weight:700;letter-spacing:.02em}
+.agbar{display:inline-block;width:64px;height:5px;margin-right:8px;border-radius:3px;background:var(--halka);vertical-align:middle;overflow:hidden}
+.agbar i{display:block;height:100%;border-radius:3px;background:var(--yesil)}.agbar.S i{background:var(--kirmizi)}
+:root[data-theme=dark] .agbar.L i{box-shadow:0 0 6px var(--yesil)}:root[data-theme=dark] .agbar.S i{box-shadow:0 0 6px var(--kirmizi)}
+:root[data-theme=dark] .islem-tablo thead th{background:#060d15}
+@media (max-width:640px){.islem-tablo .gz,.islem-tablo .gz2{display:none}.agbar{width:36px;margin-right:5px}.islem-kart .kb{flex-wrap:wrap;gap:4px}.islem-serit{font-size:12px}}
+@media (prefers-reduced-motion:reduce){.islem-serit .bos i{animation:none}}
+
 .can-btn.acik{color:var(--amber-k);border-color:var(--amber);background:var(--amber-a)}
 @media (max-width:640px){.canli-sat{justify-content:flex-start}.telemetri{gap:10px;padding:0 10px;font-size:10.5px}}
 @media (prefers-reduced-motion:reduce){.ekg circle,.t-liq.gir{animation:none}}
@@ -486,6 +516,12 @@ body{padding-bottom:26px}.jk{bottom:38px}
       <ul class="karne" id="karne"></ul>
       <div class="ayak" id="ayak">—</div>
     </div>
+  </section>
+
+  <section class="kart islem-kart" id="islemKart" hidden aria-label="Açık işlemler (sanal)">
+    <div class="kb"><h2>Açık işlemler<span class="alt" id="islemAlt">Son 03:05 kararı · sanal portföy</span></h2><span class="islem-ozet" id="islemOzet">—</span></div>
+    <div class="islem-serit" id="islemSerit" aria-live="polite"></div>
+    <div class="islem-kap"><table class="tablo islem-tablo"><thead><tr><th>Coin</th><th>Yön</th><th>Ağırlık</th><th class="gz">Giriş</th><th>Canlı K/Z</th><th class="gz2">Katkı</th></tr></thead><tbody id="islemGovde"></tbody></table></div>
   </section>
 
   <section class="izgara2">
@@ -988,7 +1024,7 @@ function canliCiz(dakikalik) {
   $("canliMod").textContent = `· ${wsCanli() ? "⚡ saniyelik" : "dakikalık"} · ${saat}${fiyatsiz ? ` · ${fiyatsiz} coin fiyatsız` : ""}`;
   liderCiz(n); ekgKaydet(); esikKontrol();
   if (acikKol) detayCiz();
-  if (dakikalik) gunlukCiz();
+  if (dakikalik) { gunlukCiz(); islemCiz(); } else islemCanli();
 }
 function rontgen(c) {
   const kollar = KOLLAR.map(k => ({k, w: ((D.agirlik || {})[k] || {})[c] || 0}));
@@ -1125,9 +1161,78 @@ async function canlandir() {
   }
 }
 
+// ---------- Açık işlemler: son kararın kayan şeridi + canlı K/Z'li sabit tablo (salt okunur, sanal) ----------
+function islemDegisim(once, simdi) {  // önceki → şimdiki net pozisyon: açılan, yön değiştiren, kapanan
+  once = once || {}; simdi = simdi || {};
+  const ac = [], don = [], kapa = [], boy = (a, b) => Math.abs(b.w) - Math.abs(a.w);
+  for (const c of Object.keys(simdi)) { const y = yon(simdi[c]), yo = yon(once[c] || 0); if (y === "F") continue;
+    if (yo === "F") ac.push({c, tip: "ac", y, w: simdi[c]}); else if (yo !== y) don.push({c, tip: "don", y, w: simdi[c]}); }
+  for (const c of Object.keys(once)) { const yo = yon(once[c]); if (yo !== "F" && yon(simdi[c] || 0) === "F") kapa.push({c, tip: "kapa", y: yo, w: 0, ow: once[c]}); }
+  ac.sort(boy); don.sort(boy); kapa.sort((a, b) => Math.abs(b.ow) - Math.abs(a.ow));
+  return [...ac, ...don, ...kapa.map(({ow, ...x}) => x)];
+}
+function girisGunu(ps, c) {  // pozisyonun bugünkü yönüyle kesintisiz tutulduğu serinin ilk günü
+  if (!ps.length) return null;
+  const y = yon((ps[ps.length - 1].poz || {})[c] || 0); if (y === "F") return null;
+  let i = ps.length - 1; while (i > 0 && yon((ps[i - 1].poz || {})[c] || 0) === y) i--;
+  return ps[i].tarih;
+}
+function acikIslemler(n, getiri, ps) {
+  const a = Object.keys(n || {}).filter(c => yon(n[c]) !== "F").map(c => { const r = getiri(c), w = n[c];
+    return {c, w, y: yon(w), poz: r == null ? null : Math.sign(w) * r, katki: r == null ? null : w * r, giris: girisGunu(ps, c)}; });
+  return a.sort((x, y) => (x.katki == null) - (y.katki == null) || (y.katki || 0) - (x.katki || 0) || Math.abs(y.w) - Math.abs(x.w));
+}
+let islemAnahtar = "";
+const agYz = w => "%" + fmtNum(Math.abs(w) * 100, 1);
+function islemSeritCiz(ps) {
+  const el = $("islemSerit"), son = ps[ps.length - 1], once = ps.length > 1 ? ps[ps.length - 2].poz : {};
+  const d = islemDegisim(once, son.poz), ad = {L: "LONG", S: "SHORT"};
+  $("islemAlt").textContent = `${trTarih(son.tarih)} 03:05 kararı · sanal portföy`;
+  if (!d.length) { el.innerHTML = `<span class="bos"><i></i>Son kararda değişiklik yok · ${Object.keys(son.poz).length} pozisyon korunuyor</span>`; return; }
+  const oge = x => x.tip === "ac" ? `<span class="is ${x.y}" data-coin="${esc(x.c)}"><b>${x.y === "L" ? "▲" : "▼"} ${esc(x.c)}</b> ${ad[x.y]} açıldı <em class="sayi">${agYz(x.w)}</em></span>`
+    : x.tip === "don" ? `<span class="is ${x.y}" data-coin="${esc(x.c)}"><b>⇄ ${esc(x.c)}</b> yön → ${ad[x.y]} <em class="sayi">${agYz(x.w)}</em></span>`
+    : `<span class="is kapa" data-coin="${esc(x.c)}"><b>✕ ${esc(x.c)}</b> ${ad[x.y]} kapandı</span>`;
+  const ic = `<span class="bas">Son karar · ${d.filter(x => x.tip === "ac").length} açılış · ${d.filter(x => x.tip === "don").length} yön değişimi · ${d.filter(x => x.tip === "kapa").length} kapanış</span>` + d.map(oge).join('<span class="ay">◆</span>') + '<span class="ay">◆</span>';
+  const az = azHareket();
+  el.innerHTML = `<div class="kayan${az ? " dur" : ""}" style="--sure:${Math.max(24, d.length * 5)}s">${ic}${az ? "" : ic}</div>`;
+}
+function islemCiz() {
+  const kart = $("islemKart"); if (!D) { kart.hidden = true; return; }
+  const n = net(D.agirlik), ps = pozGecmisi();
+  if (!ps.length || !Object.keys(n).length) { kart.hidden = !ps.length; if (ps.length) { $("islemGovde").innerHTML = '<tr><td colspan="6" style="color:var(--soluk)">Bugün açık pozisyon yok (nakit).</td></tr>'; $("islemSerit").innerHTML = ""; $("islemOzet").textContent = "0 açık"; } return; }
+  kart.hidden = false;
+  const an = JSON.stringify(ps[ps.length - 1]) + (ps.length > 1 ? JSON.stringify(ps[ps.length - 2].poz) : "");
+  if (an !== islemAnahtar) { islemAnahtar = an; islemSeritCiz(ps); }
+  const satir = acikIslemler(n, getiriOf, ps), enb = Math.max(...satir.map(x => Math.abs(x.w))), sonT = ps[ps.length - 1].tarih;
+  $("islemGovde").innerHTML = satir.map(x => {
+    const gun = x.giris ? Math.round((Date.parse(sonT) - Date.parse(x.giris)) / 864e5) + 1 : null;
+    return `<tr data-coin="${esc(x.c)}" tabindex="0" role="button" aria-label="${esc(x.c)} grafiği ve röntgeni"><td><b class="ic-coin">${esc(x.c)}</b></td><td><span class="b ${x.y}">${YON_AD[x.y]}</span></td>
+      <td><span class="agbar ${x.y}"><i style="width:${(Math.abs(x.w) / enb * 100).toFixed(1)}%"></i></span><span class="sayi">${agYz(x.w)}</span></td>
+      <td class="gz">${x.giris ? `${trTarih(x.giris)} <small>· ${gun} g</small>` : "—"}</td><td class="sayi" data-kz></td><td class="sayi gz2" data-katki></td></tr>`; }).join("");
+  islemCanli();
+}
+function islemCanli() {
+  if (!D || $("islemKart").hidden) return;
+  const n = net(D.agirlik); let top = 0, var_ = false, L = 0, S = 0;
+  for (const tr of $("islemGovde").querySelectorAll("tr[data-coin]")) {
+    const c = tr.dataset.coin, w = n[c] || 0, r = getiriOf(c), kz = tr.querySelector("[data-kz]"), kt = tr.querySelector("[data-katki]");
+    w > 0 ? L++ : S++;
+    if (r == null) { kz.textContent = "—"; kz.className = "sayi"; kt.textContent = "—"; continue; }
+    const p = Math.sign(w) * r, k = w * r; top += k; var_ = true;
+    kz.textContent = fmtPct(p); kz.className = "sayi " + (p >= 0 ? "y" : "k");
+    kt.textContent = fmtPct(k, 3); kt.className = "sayi gz2 " + (k >= 0 ? "y" : "k");
+  }
+  $("islemOzet").innerHTML = `<b class="sayi">${L + S}</b> açık · <span class="y">L ${L}</span> / <span class="k">S ${S}</span>${var_ ? ` · canlı <b class="sayi ${top >= 0 ? "y" : "k"}">${fmtPct(top)}</b>` : ""}`;
+}
+(() => {
+  const g = $("islemGovde"), sec = e => { const tr = e.target.closest("tr[data-coin]"); if (tr) coinSec(tr.dataset.coin); };
+  g.addEventListener("click", sec); g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sec(e); } });
+  $("islemSerit").addEventListener("click", e => { const x = e.target.closest("[data-coin]"); if (x) coinSec(x.dataset.coin); });
+})();
+
 function hepsi() {
   const m = metrikler(D.gunler);
-  ust(m); rozetler(); kaydediciCiz(); metrikCiz(m); karneCiz(m); yorungeCiz(m); sonrakiCiz(); gunlukCiz(); ciplerCiz();
+  ust(m); rozetler(); kaydediciCiz(); metrikCiz(m); karneCiz(m); yorungeCiz(m); sonrakiCiz(); gunlukCiz(); ciplerCiz(); islemCiz();
 }
 async function yukle(ilk) {
   try {
