@@ -254,7 +254,7 @@ header{position:sticky;top:0;z-index:5;background:var(--ust);backdrop-filter:blu
     <button data-soru="kilit açık mı">Kilitler</button><button data-soru="emir akışı kolu">Emir Akışı</button>
     <button data-soru="kaçıncı gün">Karne</button><button data-soru="sunucu sağlıklı mı">Sunucu</button>
   </div>
-  <form id="jarvisForm"><input id="jarvisGir" autocomplete="off" placeholder="Sor ya da mikrofona bas…" aria-label="Soru"><button type="button" class="mik" id="jarvisMik" aria-label="Mikrofon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></form>
+  <form id="jarvisForm"><input id="jarvisGir" autocomplete="off" placeholder="Yaz ya da 🎙 basıp konuş…" aria-label="Soru"><button type="button" class="mik" id="jarvisMik" aria-label="Mikrofon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></form>
   <div class="cevap" id="jarvisCevap" aria-live="polite"></div>
   <div class="talimat" id="jarvisTalimat" hidden><span id="jarvisTalimatSay"></span> · <button type="button" id="jarvisTalimatSil">sil</button></div>
 </div>
@@ -1026,7 +1026,7 @@ async function kayitBasla() {
   } catch (e) {}
   rec.onstop = async () => {
     clearInterval(iv); try { if (ctx) ctx.close(); } catch (e) {} kayit = null; isaret(false);
-    if ($("jarvisKutu").hidden) akisKapat();
+    akisKapat();  // mikrofon yalnız kayıt sırasında açık
     const blob = new Blob(parca, {type: (rec.mimeType || tur || "audio/webm").split(";")[0]});
     if (blob.size < 1200) { durumYaz("Sesini duyamadım; düğmeye basıp tekrar konuş."); return; }
     durumYaz("Anlamaya çalışıyorum…");
@@ -1055,7 +1055,7 @@ function eskiDinle() {
   } catch (e) { dinleyici = null; }
 }
 function jarvisDinle() { try { speechSynthesis.cancel(); } catch (e) {} try { oynatici.pause(); } catch (e) {} return KAYIT_OK ? kayitBasla() : eskiDinle(); }
-$("jarvis").addEventListener("click", () => { sesKilidiAc(); baglamHizli(); const k = $("jarvisKutu"); if (k.hidden) { k.hidden = false; jarvisDinle(); } else $("jarvisGir").focus(); });
+$("jarvis").addEventListener("click", () => { sesKilidiAc(); baglamHizli(); const k = $("jarvisKutu"); k.hidden = false; durumYaz(""); });
 $("jarvisKapat").addEventListener("click", () => { $("jarvisKutu").hidden = true; if (dinleyici) try { dinleyici.abort(); } catch (e) {} if (kayit) try { kayit.rec.stop(); } catch (e) {} akisKapat(); try { speechSynthesis.cancel(); } catch (e) {} try { oynatici.pause(); } catch (e) {} sesSira++; });
 $("jarvisMik").addEventListener("click", jarvisDinle);
 $("jarvisTalimatSil").addEventListener("click", () => { try { localStorage.removeItem("jarvisTalimat"); } catch (e) {} talimatCiz(); });
