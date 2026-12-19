@@ -160,6 +160,18 @@ header{position:sticky;top:0;z-index:5;background:var(--ust);backdrop-filter:blu
   .kb{flex-wrap:wrap}
 }
 .sekmeler{flex-wrap:nowrap}.cift{white-space:nowrap;display:inline-block;margin-right:6px}
+.jarvis-btn{width:34px;height:34px;border-radius:10px;border:1px solid var(--cizgi);background:var(--yuzey);color:var(--yazi);display:grid;place-items:center;cursor:pointer;flex:none}
+.jarvis-btn.dinliyor,.jk .mik.dinliyor{background:var(--kirmizi);color:#fff;border-color:var(--kirmizi);animation:nabiz 1.2s infinite}
+@keyframes nabiz{50%{box-shadow:0 0 0 6px rgba(239,68,68,.18)}}
+.jk{position:fixed;right:16px;bottom:16px;z-index:60;width:min(420px,calc(100vw - 32px));background:var(--kart);border:1px solid var(--cizgi);border-radius:var(--r);box-shadow:0 12px 40px rgba(15,23,42,.18);padding:14px;display:flex;flex-direction:column;gap:10px}
+.jk[hidden]{display:none}
+.jk .bas{display:flex;justify-content:space-between;align-items:center;font-size:13px}.jk .bas span{color:var(--soluk)}
+.jk .kapat{border:0;background:none;color:var(--soluk);font-size:20px;cursor:pointer;line-height:1}
+.jk .cip{display:flex;gap:6px;flex-wrap:wrap}.jk .cip button{border:1px solid var(--cizgi);background:var(--kart2);color:var(--yazi);border-radius:999px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer}
+.jk form{display:flex;gap:6px}.jk input{flex:1;min-width:0;border:1px solid var(--cizgi);background:var(--yuzey);color:var(--yazi);border-radius:10px;padding:9px 11px;font:inherit;font-size:14px}
+.jk .mik{width:40px;border:1px solid var(--cizgi);background:var(--yuzey);color:var(--yazi);border-radius:10px;cursor:pointer;display:grid;place-items:center}
+.jk .cevap{font-size:14px;line-height:1.5;min-height:21px;white-space:pre-line}.jk .cevap:empty::before{content:"Sor: kâr/zarar, liderler, kilitler, bir kol ya da coin fiyatı.";color:var(--soluk)}
+@media (prefers-reduced-motion:reduce){.jarvis-btn.dinliyor,.jk .mik.dinliyor{animation:none}}
 </style>
 </head>
 <body>
@@ -176,6 +188,7 @@ header{position:sticky;top:0;z-index:5;background:var(--ust);backdrop-filter:blu
       <div class="deger"><b class="sayi" id="bakiye">—</b><span class="yuzde sayi" id="getiri">—</span></div>
       <small class="canli" id="canli" title="Bugünkü pozisyonlar × canlı fiyat (UTC gün açılışına göre). Yaklaşık: fonlama ve maliyet hariç.">Bugün canlı: hesaplanıyor…</small>
     </div>
+    <button class="jarvis-btn" id="jarvis" aria-label="Jarvis sesli asistan" title="Jarvis: sesli/yazılı soru (salt okunur)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
     <button class="tema" id="tema" aria-label="Açık/koyu tema"></button>
   </div>
 </header>
@@ -233,6 +246,16 @@ header{position:sticky;top:0;z-index:5;background:var(--ust);backdrop-filter:blu
   <p class="not">Salt okunur. Veri: <a href="durum.json">durum.json</a> (sunucu her gece 00:05 UTC yazar) · fiyatlar: Binance halka açık veri. Yatırım tavsiyesi değildir.</p>
 </main>
 
+<div class="jk" id="jarvisKutu" hidden role="dialog" aria-label="Jarvis">
+  <div class="bas"><b>Jarvis <span>· salt okunur, karar vermez</span></b><button class="kapat" id="jarvisKapat" aria-label="Kapat">×</button></div>
+  <div class="cip">
+    <button data-soru="bugün canlı kâr zarar">Bugün K/Z</button><button data-soru="en çok kazandıran ve kaybettiren">Liderler</button>
+    <button data-soru="kilit açık mı">Kilitler</button><button data-soru="emir akışı kolu">Emir Akışı</button>
+    <button data-soru="kaçıncı gün">Karne</button><button data-soru="sunucu sağlıklı mı">Sunucu</button>
+  </div>
+  <form id="jarvisForm"><input id="jarvisGir" autocomplete="off" placeholder="Sor ya da mikrofona bas…" aria-label="Soru"><button type="button" class="mik" id="jarvisMik" aria-label="Mikrofon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></form>
+  <div class="cevap" id="jarvisCevap" aria-live="polite"></div>
+</div>
 <script>
 "use strict";
 const DEPO = "inanhakann-cell/kripto-izleme";
@@ -779,6 +802,101 @@ $("oynat").addEventListener("click", canlandir);
 $("yorunge").addEventListener("click", e => { const g = e.target.closest("[data-kol]"); if (!g) return; acikKol = acikKol === g.dataset.kol ? null : g.dataset.kol; detayCiz(); });
 $("yorunge").addEventListener("keydown", e => { if (e.key !== "Enter" && e.key !== " ") return; const g = e.target.closest("[data-kol]"); if (!g) return; e.preventDefault(); acikKol = acikKol === g.dataset.kol ? null : g.dataset.kol; detayCiz(); });
 $("kolDetay").addEventListener("click", e => { if (e.target.closest(".kapat")) { acikKol = null; detayCiz(); } });
+
+// ---------- Jarvis: salt okunur sesli/yazılı soru-cevap (Web Speech API, sunucu/LLM yok) ----------
+const COIN_AD = {bitcoin: "BTC", ethereum: "ETH", ether: "ETH", eter: "ETH", solana: "SOL", dogecoin: "DOGE", doge: "DOGE", ripple: "XRP",
+  hyperliquid: "HYPE", zcash: "ZEC", cardano: "ADA", tron: "TRX", chainlink: "LINK", avalanche: "AVAX", litecoin: "LTC", polkadot: "DOT"};
+const KOL_SOZ = [["akis", /emir akis|(^|\s)akis/], ["fk", /fonlama/], ["th", /ters hafiza|hafiza/], ["trend", /trend/]];
+const sade = t => t.toLocaleLowerCase("tr-TR").replace(/[âä]/g, "a").replace(/ı/g, "i").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ş/g, "s").replace(/ö/g, "o").replace(/ç/g, "c").replace(/[^a-z0-9/ ]/g, " ").replace(/\s+/g, " ").trim();
+function jarvisCoin(t) {
+  for (const [ad, c] of Object.entries(COIN_AD)) if (new RegExp(`(^|\\s)${ad}`).test(t)) return c;
+  const bilinen = new Set([...(D.u30 || []), ...tumCoinler(), "BTC", "ETH"]);
+  for (const kelime of t.split(" ")) { const c = kelime.toUpperCase(); if (c.length >= 3 && bilinen.has(c)) return c; }
+  return null;
+}
+function jarvisNiyet(t) {
+  const kol = KOL_SOZ.find(([, r]) => r.test(t)); if (kol) return ["kol", kol[0]];
+  const coin = jarvisCoin(t); if (coin) return ["coin", coin];
+  if (/kilit/.test(t)) return ["kilit"];
+  if (/lider|kazandir|kaybettir|en cok|en iyi|en kotu|en fazla/.test(t)) return ["lider"];
+  if (/(^|\s)(kar|zarar|k\/z|kz|kazanc|portfoy|bakiye)|ne durumda|ne kadar/.test(t)) return ["kz"];
+  if (/(^|\s)(gun|karne|olcut|asama)/.test(t)) return ["gun"];
+  if (/sunucu|kaydedici|saglik|bayat|calisiyor|bot/.test(t)) return ["saglik"];
+  return ["yardim"];
+}
+const kzYaz = x => { const m = metrikler(D.gunler), taban = baslangic * (1 + (m ? m.getiri : 0)); return `${(x >= 0 ? "+" : "−") + fmtUsd(Math.abs(taban * x))} (${fmtPct(x)})`; };
+async function jarvisSor(soru) {
+  if (!D) return "Veri henüz yüklenmedi, biraz sonra tekrar sor.";
+  const [niyet, arg] = jarvisNiyet(sade(soru)), n = net(D.agirlik), son = D.gunler[D.gunler.length - 1];
+  if (niyet === "kz") {
+    const m = metrikler(D.gunler);
+    const bugun = canliKz === null ? "Bugün canlı K/Z henüz hesaplanamadı." : `Bugün canlı ${kzYaz(canliKz)}.`;
+    return `${bugun} Toplam getiri ${fmtPct(m ? m.getiri : 0)}, portföy ${fmtUsd(baslangic * (1 + (m ? m.getiri : 0)))}.`;
+  }
+  if (niyet === "lider") {
+    const s = Object.keys(n).map(c => ({c, r: getiriOf(c)})).filter(x => x.r !== null).map(x => ({...x, katki: n[x.c] * x.r, poz: Math.sign(n[x.c]) * x.r})).sort((a, b) => b.katki - a.katki);
+    const kaz = s.filter(x => x.katki > 0).slice(0, 3), kay = s.filter(x => x.katki < 0).slice(-3).reverse(), y = x => `${x.c} ${fmtPct(x.poz)}`;
+    if (!s.length) return "Canlı fiyat yok ya da pozisyon yok; liderler hesaplanamadı.";
+    return `En çok kazandıran: ${kaz.map(y).join(", ") || "yok"}. En çok kaybettiren: ${kay.map(y).join(", ") || "yok"}.`;
+  }
+  if (niyet === "kilit") {
+    const hasar = son && son.kilit ? (son.kilit.hasar || []) : [], stabil = !!(D.stabil && D.stabil.acik);
+    return `Hasar kilidi: ${hasar.length ? hasar.join(", ") + " son kararda kilitlendi" : "kilitli coin yok"}. Stabil para kilidi ${stabil ? "AÇIK, tüm pozisyonlar nakitte" : "kapalı"}.`;
+  }
+  if (niyet === "kol") {
+    const w = (D.agirlik || {})[arg] || {}, cs = Object.keys(w), dun = son ? son.kol_kz[arg] : null;
+    const dunY = dun != null ? ` Dünkü K/Z ${fmtPct(dun)}.` : "";
+    if (!cs.length) return `${KOL_AD[arg]} kolu bugün nakitte.${dunY}`;
+    let kz = 0, var_ = false; for (const c of cs) { const r = getiriOf(c); if (r !== null) { kz += w[c] * r; var_ = true; } }
+    const L = cs.filter(c => w[c] > 0).length, S = cs.length - L, b = [...cs].sort((a, c) => Math.abs(w[c]) - Math.abs(w[a]))[0];
+    return `${KOL_AD[arg]}: ${cs.length} coinde pozisyon, ${L} long, ${S} short; en büyüğü ${b} ${w[b] > 0 ? "long" : "short"}. Bugün canlı ${var_ ? fmtPct(kz) : "hesaplanamadı"}.${dunY}`;
+  }
+  if (niyet === "coin") {
+    let f = FIYAT[arg]; if (!f) { f = await gunMumu(arg); if (f) FIYAT[arg] = {...f, ws: false}; }
+    const poz = n[arg] ? ` Portföyde ${n[arg] > 0 ? "long" : "short"}, ağırlık %${fmtNum(Math.abs(n[arg]) * 100, 1)}.` : " Portföyde pozisyon yok.";
+    if (!f) return `${arg} fiyatı alınamadı.${poz}`;
+    return `${arg} ${fmtUsd(f.son, f.son < 1 ? 5 : 2)}, bugün ${fmtPct(f.son / f.acilis - 1)}.${poz}`;
+  }
+  if (niyet === "gun") {
+    const m = metrikler(D.gunler), g = m ? m.gun : 0;
+    return `Aşama 1: ${Math.min(g, ASAMA1_GUN)}/${ASAMA1_GUN}. gün. Başarılı koşu ${m ? m.kosu : 0}/${g}, max düşüş ${m ? fmtPct(m.dd, 1) : "—"}.`;
+  }
+  if (niyet === "saglik") { const d = durumHesap(); return `Durum ${d.yazi}: ${d.alt}. ${$("kayYazi").textContent}.`; }
+  return "Şunları sorabilirsin: bugün kâr zarar, en çok kazandıranlar, kilitler, bir kol (emir akışı, fonlama, ters hafıza, trend), bir coinin fiyatı, kaçıncı gün, sunucu durumu.";
+}
+function jarvisKonus(metin) {
+  if (!("speechSynthesis" in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(metin.replace(/−/g, "eksi ").replace(/\+/g, "artı ").replace(/\$/g, "").replace(/%/g, "yüzde ").replace(/K\/Z/g, "kâr zarar"));
+    u.lang = "tr-TR"; const ses = speechSynthesis.getVoices().find(v => v.lang && v.lang.startsWith("tr")); if (ses) u.voice = ses;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+async function jarvisCalis(soru) {
+  if (!soru || !soru.trim()) return;
+  $("jarvisGir").value = soru; const c = $("jarvisCevap"); c.textContent = "…";
+  const cevap = await jarvisSor(soru); c.textContent = cevap; jarvisKonus(cevap);
+}
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let dinleyici = null;
+function jarvisDinle() {
+  if (!SR) { $("jarvisCevap").textContent = "Bu tarayıcıda mikrofon tanıma yok; yazarak sorabilirsin."; return; }
+  if (dinleyici) { try { dinleyici.stop(); } catch (e) {} return; }
+  try {
+    const d = new SR(); d.lang = "tr-TR"; d.interimResults = false; d.maxAlternatives = 1; dinleyici = d;
+    const isaret = a => { $("jarvisMik").classList.toggle("dinliyor", a); $("jarvis").classList.toggle("dinliyor", a); };
+    d.onresult = e => jarvisCalis(e.results[0][0].transcript);
+    d.onerror = e => { $("jarvisCevap").textContent = e.error === "not-allowed" ? "Mikrofon izni verilmedi; yazarak sorabilirsin." : "Ses anlaşılamadı, tekrar dene ya da yaz."; };
+    d.onend = () => { dinleyici = null; isaret(false); };
+    isaret(true); d.start();
+  } catch (e) { dinleyici = null; }
+}
+$("jarvis").addEventListener("click", () => { const k = $("jarvisKutu"); if (k.hidden) { k.hidden = false; jarvisDinle(); } else $("jarvisGir").focus(); });
+$("jarvisKapat").addEventListener("click", () => { $("jarvisKutu").hidden = true; if (dinleyici) try { dinleyici.abort(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} });
+$("jarvisMik").addEventListener("click", jarvisDinle);
+$("jarvisForm").addEventListener("submit", e => { e.preventDefault(); jarvisCalis($("jarvisGir").value); });
+$("jarvisKutu").addEventListener("click", e => { const b = e.target.closest("[data-soru]"); if (b) jarvisCalis(b.dataset.soru); });
 yukle(true);
 </script>
 </body>
