@@ -910,11 +910,11 @@ function eylemUygula(e) {
   else if (e === "detay_kapat") { acikKol = null; detayCiz(); }
   else if (e === "grafik_mum" || e === "grafik_kiyas") { const b = document.querySelector(`.sekmeler [data-sekme="${e.slice(7)}"]`); if (b) b.click(); }
 }
-async function sunucuSor(soru) {
+async function sunucuSor(soru, yerel) {
   try {
     const kes = new AbortController(), zaman = setTimeout(() => kes.abort(), 45000);
     const r = await fetch(JARVIS_SOR_URL, {method: "POST", headers: {"Content-Type": "text/plain"}, signal: kes.signal,
-      body: JSON.stringify({soru, baglam: await baglamMetni(), gecmis: jarvisGecmis.slice(-8), talimatlar: talimatlar()})});
+      body: JSON.stringify({soru, baglam: (yerel ? "Bu soruyla ilgili kesin hesap: " + yerel + "\n" : "") + await baglamMetni(), gecmis: jarvisGecmis.slice(-8), talimatlar: talimatlar()})});
     clearTimeout(zaman);
     if (!r.ok) return null;
     const d = await r.json(); if (!d || !d.cevap) return null;
@@ -924,8 +924,10 @@ async function sunucuSor(soru) {
   } catch (e) { return null; }
 }
 async function jarvisSor(soru) {
-  let cevap = await yerelSor(soru);
-  if (cevap === null) cevap = (await sunucuSor(soru)) || YARDIM;
+  // Önce Gemini (her şeyi anlar); yerel hesap kesin veri olarak bağlama eklenir. Gemini yoksa yerel cevap.
+  const yerel = await yerelSor(soru).catch(() => null);
+  let cevap = await sunucuSor(soru, yerel);
+  if (!cevap) cevap = yerel || YARDIM;
   jarvisGecmis.push({rol: "user", metin: soru}, {rol: "model", metin: cevap}); jarvisGecmis = jarvisGecmis.slice(-8);
   return cevap;
 }
