@@ -249,6 +249,36 @@ body{padding-bottom:26px}.jk{bottom:38px}
 .ekg{width:150px;height:36px}.ekg:not([hidden]){margin-left:auto}.ekg:not([hidden])+.bakiye{margin-left:0}
 .ekg polyline{stroke-width:1.8}.ekg circle{r:3}
 @media (max-width:640px){.ekg{order:20;width:100%;height:30px;margin-left:0!important}.kure{width:38px;height:38px}.dalga{height:28px}}
+/* ---- kokpit 2: referans görünüm ---- */
+:root[data-theme=dark]{--bg:#050b13;--kart:#0b141f;--kart2:#09111a;--cizgi:#16273a;--ust:rgba(5,11,19,.86);--halka:#1a2f43;--halka2:#24425c}
+:root[data-theme=dark] body{background:radial-gradient(1000px 520px at 50% 30%,rgba(45,212,191,.07),transparent 65%),radial-gradient(900px 400px at 50% -10%,rgba(16,185,129,.08),transparent 60%),var(--bg)}
+:root[data-theme=dark] .kart{background:linear-gradient(180deg,rgba(14,26,38,.86),rgba(9,17,26,.86));border-color:rgba(45,212,191,.2);box-shadow:inset 0 1px 0 rgba(94,234,212,.06),0 0 0 1px rgba(45,212,191,.03),0 0 22px rgba(45,212,191,.05),0 12px 32px rgba(0,0,0,.4)}
+:root[data-theme=dark] .kart.orta{border-color:rgba(45,212,191,.38);box-shadow:inset 0 1px 0 rgba(94,234,212,.08),0 0 32px rgba(45,212,191,.12),0 12px 32px rgba(0,0,0,.4)}
+:root[data-theme=dark] .kol-dugum circle:nth-child(2){filter:drop-shadow(0 0 6px rgba(16,185,129,.55))}
+:root[data-theme=dark] .ag-sekme{background:none;gap:6px}
+:root[data-theme=dark] .ag-sekme button{border:1px solid var(--cizgi);text-transform:uppercase;letter-spacing:.04em;font-size:11px}
+:root[data-theme=dark] .ag-sekme button[aria-selected=true]{border-color:#2dd4bf;color:#5eead4;background:rgba(45,212,191,.08);box-shadow:0 0 12px rgba(45,212,191,.25),inset 0 0 8px rgba(45,212,191,.12)}
+.akim{fill:none;stroke-width:1.6;opacity:.5}
+#yorunge .dugum-ad,#yorunge .dugum-alt{paint-order:stroke;stroke:var(--kart);stroke-width:5px;stroke-linejoin:round}
+:root[data-theme=dark] .akim{opacity:.85}:root[data-theme=dark] .akim.y{filter:drop-shadow(0 0 3px #10b981)}:root[data-theme=dark] .akim.k{filter:drop-shadow(0 0 3px #ef4444)}
+.lider-kure{cursor:pointer}.lider-kure .dis{fill:none;stroke-width:1.5;stroke:rgba(255,255,255,.5)}
+:root[data-theme=dark] .lider-kure.y{filter:drop-shadow(0 0 7px rgba(16,185,129,.75))}:root[data-theme=dark] .lider-kure.k{filter:drop-shadow(0 0 7px rgba(239,68,68,.75))}
+.lider-kure:focus{outline:none}.lider-kure:focus-visible .dis{stroke:var(--yazi);stroke-width:2.5}
+.lk-ad{font-size:10.5px;font-weight:800;fill:#fff;letter-spacing:.02em}
+.lk-yz{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}.lider-kure.y .lk-yz{fill:var(--yesil-k)}.lider-kure.k .lk-yz{fill:var(--kirmizi-k)}
+.ekg{width:200px;height:40px}.ekg.pasif .sifir{stroke:var(--halka2);stroke-dasharray:none;opacity:.6}
+:root[data-theme=dark] .ekg.y polyline{filter:drop-shadow(0 0 3px #22c55e) drop-shadow(0 0 7px rgba(34,197,94,.6))}
+:root[data-theme=dark] .ekg.k polyline{filter:drop-shadow(0 0 3px #f87171) drop-shadow(0 0 7px rgba(248,113,113,.6))}
+.kure{width:58px;height:58px}.dalga{height:44px;gap:3px}
+.dalga i{height:calc(4px + var(--sv) * 38px * var(--k))}
+:root[data-theme=dark] .kure{box-shadow:0 0 calc(18px + var(--sv) * 30px) rgba(45,212,191,.7),0 0 60px rgba(45,212,191,.25),inset 0 0 10px rgba(255,255,255,.35)}
+:root[data-theme=dark] .dalga i{box-shadow:0 0 6px rgba(45,212,191,.7)}
+@keyframes dalgaK{0%,100%{height:5px}50%{height:calc(8px + 32px * var(--k))}}
+.telemetri{justify-content:center;font-family:ui-monospace,"Cascadia Mono",Consolas,"SF Mono",Menlo,monospace;letter-spacing:.06em;text-transform:uppercase}
+.telemetri .t-liq{margin-left:0}
+:root[data-theme=dark] .telemetri{color:#5eead4;border-top-color:rgba(45,212,191,.25);background:rgba(5,11,19,.9)}
+:root[data-theme=dark] .telemetri b{color:#99f6e4}
+@media (max-width:640px){.ekg{width:100%;height:32px}.kure{width:44px;height:44px}.dalga{height:34px;gap:2px}.dalga i{width:2.5px}.telemetri{justify-content:flex-start}}
 @media (prefers-reduced-motion:reduce){.yorunge::after,.baloncuk::after,.kure,.kure-dugme.konusuyor .dalga i{animation:none}}
 
 .can-btn.acik{color:var(--amber-k);border-color:var(--amber);background:var(--amber-a)}
@@ -296,7 +326,7 @@ body{padding-bottom:26px}.jk{bottom:38px}
       <div class="kb"><h2>Orbital karar ağı<span class="alt" id="agAlt">4 kol · 2 kilit · 2 sensör</span></h2><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><div class="ag-sekme" role="tablist" aria-label="Görünüm"><button role="tab" aria-selected="true" data-ag="orbital">Orbital Ağ</button><button role="tab" aria-selected="false" data-ag="baloncuk">Baloncuklar</button></div><span class="etiket" id="sonraki">—</span><button class="oynat" id="oynat" title="Son 03:05 kararını gerçek veriyle adım adım oynatır">▶ Kararı Canlandır</button></div></div>
       <div class="yorunge" id="yorungeKap"><div id="yorunge"></div><div class="sahne" id="sahne" aria-live="polite"></div></div>
       <div class="baloncuk" id="baloncuk" hidden><canvas role="img" aria-label="Pozisyon baloncukları: boyut ağırlık, renk canlı gün içi K/Z"></canvas><small>Boyut: ağırlık · renk: canlı gün içi K/Z · dokun: grafik + röntgen</small></div>
-      <div class="kure-alan"><button class="kure-dugme" id="kure" type="button" aria-label="Jarvis'e sesli sor"><span class="dalga sag"><i style="--k:0.35"></i><i style="--k:0.6"></i><i style="--k:0.9"></i><i style="--k:1"></i><i style="--k:0.75"></i><i style="--k:0.5"></i><i style="--k:0.3"></i></span><span class="kure"></span><span class="dalga"><i style="--k:0.35"></i><i style="--k:0.6"></i><i style="--k:0.9"></i><i style="--k:1"></i><i style="--k:0.75"></i><i style="--k:0.5"></i><i style="--k:0.3"></i></span></button><span class="kure-yazi" id="kureYazi" aria-live="polite">Jarvis hazır · dokun ve konuş</span></div>
+      <div class="kure-alan"><button class="kure-dugme" id="kure" type="button" aria-label="Jarvis'e sesli sor"><span class="dalga sag"><i style="--k:0.25"></i><i style="--k:0.4"></i><i style="--k:0.55"></i><i style="--k:0.35"></i><i style="--k:0.7"></i><i style="--k:0.9"></i><i style="--k:0.6"></i><i style="--k:1"></i><i style="--k:0.8"></i><i style="--k:0.95"></i><i style="--k:0.5"></i><i style="--k:0.75"></i><i style="--k:0.45"></i><i style="--k:0.3"></i></span><span class="kure"></span><span class="dalga"><i style="--k:0.25"></i><i style="--k:0.4"></i><i style="--k:0.55"></i><i style="--k:0.35"></i><i style="--k:0.7"></i><i style="--k:0.9"></i><i style="--k:0.6"></i><i style="--k:1"></i><i style="--k:0.8"></i><i style="--k:0.95"></i><i style="--k:0.5"></i><i style="--k:0.75"></i><i style="--k:0.45"></i><i style="--k:0.3"></i></span></button><span class="kure-yazi" id="kureYazi" aria-live="polite">Jarvis hazır · dokun ve konuş</span></div>
       <div class="kol-detay" id="kolDetay" hidden></div>
     </div>
 
@@ -520,11 +550,11 @@ function yorungeCiz(m) {
   const stabil = !!(D.stabil && D.stabil.acik);
   const kayma = m && !isNaN(m.kayma) ? m.kayma : null, kr = m && !isNaN(m.kor) ? m.kor : null;
   const hareket = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let s = `<svg viewBox="0 0 600 420" role="img" aria-label="Karar ağı: 4 kol, kilitler ve sensörler">
-  <defs><radialGradient id="cg" cx="50%" cy="40%"><stop offset="0" stop-color="#1f2937"/><stop offset="1" stop-color="#0b1220"/></radialGradient></defs>
+  let s = `<svg viewBox="-90 0 780 420" role="img" aria-label="Karar ağı: 4 kol, kilitler, sensörler ve günün liderleri">
+  <defs><radialGradient id="cg" cx="50%" cy="40%"><stop offset="0" stop-color="#1f2937"/><stop offset="1" stop-color="#0b1220"/></radialGradient><radialGradient id="lky" cx="35%" cy="30%"><stop offset="0" stop-color="#d1fae5"/><stop offset=".45" stop-color="#10b981"/><stop offset="1" stop-color="#064e3b"/></radialGradient><radialGradient id="lkk" cx="35%" cy="30%"><stop offset="0" stop-color="#ffe4e6"/><stop offset=".45" stop-color="#ef4444"/><stop offset="1" stop-color="#7f1d1d"/></radialGradient></defs>
   <g fill="none" style="stroke:var(--halka)"><circle cx="${cx}" cy="${cy}" r="70"/><circle cx="${cx}" cy="${cy}" r="128" stroke-dasharray="3 5"/><circle cx="${cx}" cy="${cy}" r="196"/></g>
   <g class="tarama"><path d="M${cx} ${cy}L${cx} ${cy - 196}A196 196 0 0 1 ${cx + 138.6} ${cy - 138.6}Z" fill="#10b981" fill-opacity=".10"/><line x1="${cx}" y1="${cy}" x2="${cx + 138.6}" y2="${cy - 138.6}" stroke="#10b981" stroke-opacity=".6" stroke-width="1.5"/></g>
-  <g class="don" style="fill:var(--halka2)"><circle cx="${cx}" cy="${cy - 128}" r="2.5"/><circle cx="${cx + 128}" cy="${cy}" r="2.5"/><circle cx="${cx}" cy="${cy + 128}" r="2.5"/><circle cx="${cx - 128}" cy="${cy}" r="2.5"/></g>`;
+  <g class="don" style="fill:var(--halka2)"><circle cx="${cx}" cy="${cy - 128}" r="2.5"/><circle cx="${cx + 128}" cy="${cy}" r="2.5"/><circle cx="${cx}" cy="${cy + 128}" r="2.5"/><circle cx="${cx - 128}" cy="${cy}" r="2.5"/></g><g id="orbLider"></g>`;
   // kilitler ve sensörler (dış yörünge)
   const dis = [
     {x: 92, y: 160, id: "hasar", ad: "Hasar Kilidi", alt: hasar.length ? `${hasar.length} coin kilitli` : "kapalı", aktif: hasar.length > 0, tip: "kilit"},
@@ -573,7 +603,7 @@ function yorungeCiz(m) {
   <circle cx="${cx}" cy="${cy}" r="50" fill="url(#cg)"/>
   <text x="${cx}" y="${cy - 6}" text-anchor="middle" fill="#fff" font-size="11" font-weight="600" letter-spacing=".08em">PORTFÖY</text>
   <text x="${cx}" y="${cy + 14}" text-anchor="middle" fill="${pv === null ? "#fff" : pv >= 0 ? "#6ee7b7" : "#fca5a5"}" font-size="15" font-weight="700">${pv === null ? "0. gün" : fmtPct(pv)}</text></svg>`;
-  $("yorunge").innerHTML = s;
+  $("yorunge").innerHTML = s; orbLiderCiz(true);
   $("agAlt").textContent = son ? `Son kapanış ${trTarih(son.tarih)} · renk o günün K/Z'si` : "İlk K/Z ilk tam günden sonra";
 }
 function sonrakiCiz() {
@@ -812,6 +842,26 @@ function teraziCiz() {
   el.innerHTML = `<span class="cub" title="Sol kırmızı: short · sağ yeşil: long · çizgi: denge"><i class="ts" style="width:${g(t.S)}"></i><i class="tl" style="width:${g(t.L)}"></i><i class="tm"></i></span>
     <span>Long <b class="sayi y">%${y(t.L)}</b> · Short <b class="sayi k">%${y(t.S)}</b> · Net <b class="sayi">${t.net >= 0 ? "+" : "−"}%${y(t.net)}</b> · Nakit <b class="sayi">%${y(t.nakit)}</b></span>`;
 }
+let sonLider = {kaz: [], kay: []}, orbAnahtar = "";
+function orbLiderCiz(zorla) {  // orbital ağda günün liderleri: solda kazandıranlar, sağda kaybettirenler; merkeze akan neon akım
+  const g = document.getElementById("orbLider"); if (!g) return;
+  const {kaz, kay} = sonLider, an = [...kaz, ...kay].map(x => x.c + x.y).join(",");
+  if (!zorla && an === orbAnahtar) {
+    const yz = g.querySelectorAll("[data-yz]"); [...kaz, ...kay].forEach((x, i) => { if (yz[i]) yz[i].textContent = fmtPct(x.poz, 1); });
+    return;
+  }
+  orbAnahtar = an;
+  const cx = 300, cy = 210, hareket = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ciz = (x, i, n, sol) => {
+    const px = sol ? -40 : 640, py = n === 1 ? 210 : 72 + i * (276 / (n - 1)), t = x.poz >= 0 ? "y" : "k", c = t === "y" ? "#10b981" : "#ef4444";
+    const ex = cx + (sol ? -57 : 57), ey = cy + (py - cy) * .22, d = `M${px + (sol ? 25 : -25)} ${py}Q${((px + ex) / 2).toFixed(0)} ${py} ${ex} ${ey.toFixed(0)}`;
+    return `<path class="akim ${t}" d="${d}" stroke="${c}"/>` +
+      (hareket ? [0, 1].map(j => `<circle r="2.4" fill="${c}"><animateMotion dur="2.8s" begin="${(-j * 1.4).toFixed(1)}s" repeatCount="indefinite" path="${d}"/></circle>`).join("") : "") +
+      `<g class="lider-kure ${t}" data-coin="${esc(x.c)}" role="button" tabindex="0" aria-label="${esc(x.c)} röntgeni"><circle cx="${px}" cy="${py}" r="24" fill="url(#lk${t})"/><circle cx="${px}" cy="${py}" r="24" class="dis"/>
+      <text x="${px}" y="${py + 4}" text-anchor="middle" class="lk-ad">${esc(x.c)}</text><text x="${px}" y="${py + 41}" text-anchor="middle" class="lk-yz" data-yz>${fmtPct(x.poz, 1)}</text></g>`;
+  };
+  g.innerHTML = kaz.map((x, i) => ciz(x, i, kaz.length, true)).join("") + kay.map((x, i) => ciz(x, i, kay.length, false)).join("");
+}
 function liderCiz(n) {
   const satir = Object.keys(n).map(c => ({c, y: yon(n[c]), r: getiriOf(c)})).filter(x => x.r !== null)
     .map(x => ({...x, katki: n[x.c] * x.r, poz: Math.sign(n[x.c]) * x.r}));
@@ -819,6 +869,7 @@ function liderCiz(n) {
   satir.sort((a, b) => b.katki - a.katki);
   const kaz = satir.filter(x => x.katki > 0).slice(0, 3), kay = satir.filter(x => x.katki < 0).slice(-3).reverse();
   const cip = x => `<span class="lc" data-coin="${esc(x.c)}" role="button" tabindex="0" title="${esc(x.c)} röntgeni"><span class="b ${x.y}">${x.y}</span>${esc(x.c)}<span class="sayi ${x.poz >= 0 ? "y" : "k"}">${fmtPct(x.poz)}</span></span>`;
+  sonLider = {kaz, kay}; orbLiderCiz(false);
   const L = $("liderler"); L.hidden = false;
   L.innerHTML = `<span class="lb">Günün liderleri</span>${kaz.map(cip).join("") || '<span class="lc" style="color:var(--soluk)">kazandıran yok</span>'}<span class="ayrac"></span>${kay.map(cip).join("") || '<span class="lc" style="color:var(--soluk)">kaybettiren yok</span>'}`;
 }
@@ -893,7 +944,7 @@ async function yukle(ilk) {
     $("uyari").style.display = "none";
     hepsi(); teraziCiz();
     if (ilk) grafikCiz();
-    canliHesap(); liqBaglan(); if (agMod === "baloncuk") balBaslat();
+    canliHesap(); liqBaglan(); ekgCiz(); if (agMod === "baloncuk") balBaslat();
   } catch (e) {
     const u = $("uyari"); u.style.display = "block"; u.textContent = "durum.json okunamadı: " + e.message + ". Sayfayı yenile.";
     $("ustRozet").className = "rozet bayat"; $("ustRozetYazi").textContent = "VERİ YOK";
@@ -1219,6 +1270,8 @@ function jarvisDinle() { try { speechSynthesis.cancel(); } catch (e) {} try { oy
 $("jarvis").addEventListener("click", () => { sesKilidiAc(); baglamHizli(); const k = $("jarvisKutu"); k.hidden = false; durumYaz(""); });
 $("jarvisKapat").addEventListener("click", () => { $("jarvisKutu").hidden = true; if (dinleyici) try { dinleyici.abort(); } catch (e) {} if (kayit) try { kayit.rec.stop(); } catch (e) {} akisKapat(); try { speechSynthesis.cancel(); } catch (e) {} try { oynatici.pause(); } catch (e) {} sesSira++; });
 $("jarvisMik").addEventListener("click", jarvisDinle);
+$("yorunge").addEventListener("click", e => { const k = e.target.closest("#orbLider [data-coin]"); if (k) coinSec(k.dataset.coin); });
+$("yorunge").addEventListener("keydown", e => { const k = e.target.closest("#orbLider [data-coin]"); if (k && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); coinSec(k.dataset.coin); } });
 $("kure").addEventListener("click", () => { if ($("jarvisKutu").hidden) $("jarvis").click(); jarvisDinle(); });
 $("jarvisTalimatSil").addEventListener("click", () => { try { localStorage.removeItem("jarvisTalimat"); } catch (e) {} talimatCiz(); });
 talimatCiz();
@@ -1362,7 +1415,7 @@ function ekgKaydet() {
 }
 function ekgCiz() {
   const svg = $("ekg"), d = ekgOku();
-  if (d.length < 2) { svg.setAttribute("hidden", ""); return; }
+  if (d.length < 2) { svg.removeAttribute("hidden"); svg.setAttribute("class", "ekg pasif"); svg.innerHTML = `<line x1="2" x2="148" y1="18" y2="18" class="sifir"/>`; return; }
   const W = 150, H = 36, ks = d.map(x => x.k), lo = Math.min(0, ...ks), hi = Math.max(0, ...ks), ay = hi - lo || 1e-6, t0 = d[0].t, at = d[d.length - 1].t - t0 || 1;
   const X = x => (2 + (x.t - t0) / at * (W - 6)).toFixed(1), Y = k => (2 + (hi - k) / ay * (H - 4)).toFixed(1);
   const son = d[d.length - 1], cls = son.k >= 0 ? "y" : "k";
