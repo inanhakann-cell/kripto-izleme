@@ -66,6 +66,14 @@ header{position:sticky;top:0;z-index:5;background:var(--ust);backdrop-filter:blu
 .liderler .lb{font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--soluk);white-space:nowrap;margin-right:2px}
 .lc{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border:1px solid var(--cizgi);background:var(--kart);border-radius:999px;padding:4px 10px 4px 5px;font-size:12.5px;font-weight:600}
 .lc .b{margin:0;padding:1px 5px;font-size:10px}
+.terazi{margin-top:10px;display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;font-size:12.5px;color:var(--soluk)}
+.terazi[hidden]{display:none}
+.terazi b{color:var(--yazi);font-weight:600}
+.terazi .cub{position:relative;flex:1 1 140px;min-width:120px;max-width:320px;height:6px;border-radius:999px;background:var(--halka)}
+.terazi .cub i{position:absolute;top:0;bottom:0}
+.terazi .cub .ts{right:50%;background:var(--kirmizi);border-radius:999px 0 0 999px}
+.terazi .cub .tl{left:50%;background:var(--yesil);border-radius:0 999px 999px 0}
+.terazi .cub .tm{left:50%;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--yazi);border-radius:2px}
 .ayrac{width:1px;height:20px;background:var(--cizgi);flex:none;margin:0 4px}
 .kol-dugum{cursor:pointer}.kol-dugum:focus{outline:none}.kol-dugum:focus-visible>circle:nth-child(2){stroke-width:4}
 .kol-dugum,.dis-dugum{transition:opacity .3s}
@@ -181,7 +189,13 @@ header{position:sticky;top:0;z-index:5;background:var(--ust);backdrop-filter:blu
 .jk .mik{width:40px;border:1px solid var(--cizgi);background:var(--yuzey);color:var(--yazi);border-radius:10px;cursor:pointer;display:grid;place-items:center}
 .jk .cevap{font-size:14px;line-height:1.5;min-height:21px;white-space:pre-line}.jk .cevap:empty::before{content:"Sor: kâr/zarar, liderler, kilitler, bir kol ya da coin fiyatı.";color:var(--soluk)}
 .jk .talimat{font-size:12px;color:var(--soluk)}.jk .talimat button{border:0;background:none;color:var(--soluk);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
-@media (prefers-reduced-motion:reduce){.jarvis-btn.dinliyor,.jk .mik.dinliyor{animation:none}}
+.jk .mik{position:relative;--sv:0}
+.jk .mik::after{content:"";position:absolute;inset:-4px;border-radius:14px;pointer-events:none;opacity:0;transform:scale(calc(1 + var(--sv) * .5));transition:transform .1s ease-out,opacity .3s;box-shadow:0 0 0 2px var(--kirmizi),0 0 14px 2px var(--kirmizi)}
+.jk .mik.dinliyor::after{opacity:.6}
+.jarvis-btn.konusuyor,.jk .mik.konusuyor{color:var(--yesil-k);border-color:var(--yesil)}
+.jk .mik.konusuyor::after{opacity:.6;box-shadow:0 0 0 2px var(--yesil),0 0 16px 3px var(--yesil);animation:nefes 1.8s ease-in-out infinite}
+@keyframes nefes{0%,100%{transform:scale(1)}50%{transform:scale(1.22)}}
+@media (prefers-reduced-motion:reduce){.jarvis-btn.dinliyor,.jk .mik.dinliyor,.jk .mik.konusuyor::after{animation:none}}
 </style>
 </head>
 <body>
@@ -206,6 +220,7 @@ header{position:sticky;top:0;z-index:5;background:var(--ust);backdrop-filter:blu
 <main class="kap">
   <div class="uyari" id="uyari"></div>
   <div class="liderler" id="liderler" hidden aria-label="Günün liderleri"></div>
+  <div class="terazi" id="terazi" hidden aria-label="Net maruziyet"></div>
 
   <section class="izgara">
     <div class="kart">
@@ -707,6 +722,18 @@ function coinSec(c) {
   else { ciplerCiz(); mumCiz(); }
   rontgenCiz(); $("grafik").scrollIntoView({behavior: "smooth", block: "center"});
 }
+function terazi(n) {  // portföy (4 kol eşit) net coin ağırlıklarından maruziyet
+  let L = 0, S = 0;
+  for (const w of Object.values(n || {})) { if (w > 0) L += w; else S -= w; }
+  return {L, S, net: L - S, nakit: Math.max(0, 1 - L - S)};
+}
+function teraziCiz() {
+  const el = $("terazi"); if (!D) { el.hidden = true; return; }
+  const t = terazi(net(D.agirlik)), y = x => fmtNum(Math.abs(x) * 100, 0), g = x => Math.min(50, x * 50).toFixed(1) + "%";
+  el.hidden = false;
+  el.innerHTML = `<span class="cub" title="Sol kırmızı: short · sağ yeşil: long · çizgi: denge"><i class="ts" style="width:${g(t.S)}"></i><i class="tl" style="width:${g(t.L)}"></i><i class="tm"></i></span>
+    <span>Long <b class="sayi y">%${y(t.L)}</b> · Short <b class="sayi k">%${y(t.S)}</b> · Net <b class="sayi">${t.net >= 0 ? "+" : "−"}%${y(t.net)}</b> · Nakit <b class="sayi">%${y(t.nakit)}</b></span>`;
+}
 function liderCiz(n) {
   const satir = Object.keys(n).map(c => ({c, y: yon(n[c]), r: getiriOf(c)})).filter(x => x.r !== null)
     .map(x => ({...x, katki: n[x.c] * x.r, poz: Math.sign(n[x.c]) * x.r}));
@@ -786,7 +813,7 @@ async function yukle(ilk) {
     D = await durumGetir(); D.gunler = D.gunler || [];
     sonKosu = await sonKosuGetir(D);
     $("uyari").style.display = "none";
-    hepsi();
+    hepsi(); teraziCiz();
     if (ilk) grafikCiz();
     canliHesap();
   } catch (e) {
@@ -994,6 +1021,7 @@ function cihazSesi(metin) {
   try {
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(metin);
+    u.onstart = () => konusuyor(true); u.onend = u.onerror = () => konusuyor(false);
     u.lang = "tr-TR"; u.rate = 1.05; u.pitch = 1; const ses = jarvisSes(); if (ses) u.voice = ses;
     speechSynthesis.speak(u);
   } catch (e) {}
@@ -1002,6 +1030,8 @@ function cihazSesi(metin) {
 const JARVIS_SES_URL = "https://borsa-asistan-bot.onrender.com/jarvis/ses";
 const SESSIZ = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
 const oynatici = new Audio(); let oynaticiUrl = null, sesSira = 0;
+oynatici.addEventListener("playing", () => { if (oynatici.src !== SESSIZ) konusuyor(true); });
+for (const o of ["pause", "ended", "error", "emptied"]) oynatici.addEventListener(o, () => konusuyor(false));
 function sesKilidiAc() { try { if (!oynatici.src) { oynatici.src = SESSIZ; const p = oynatici.play(); if (p) p.catch(() => {}); } } catch (e) {} }
 async function jarvisKonus(metin) {
   const sira = ++sesSira, etiket = t => { $("jarvisSesTur").textContent = "ses: " + t; };
@@ -1030,7 +1060,9 @@ const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const KAYIT_OK = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
 const JARVIS_DINLE_URL = "https://borsa-asistan-bot.onrender.com/jarvis/dinle";
 let dinleyici = null, kayit = null;
-const isaret = a => { $("jarvisMik").classList.toggle("dinliyor", a); $("jarvis").classList.toggle("dinliyor", a); };
+const isaret = a => { $("jarvisMik").classList.toggle("dinliyor", a); $("jarvis").classList.toggle("dinliyor", a); if (!a) sesSeviye(0); };
+function sesSeviye(v) { $("jarvisMik").style.setProperty("--sv", String(v)); }
+function konusuyor(a) { $("jarvisMik").classList.toggle("konusuyor", a); $("jarvis").classList.toggle("konusuyor", a); }
 const durumYaz = t => { $("jarvisCevap").textContent = t; };
 async function yaziyaDok(blob) {
   try {
@@ -1067,6 +1099,7 @@ async function kayitBasla() {
     const buf = new Uint8Array(an.fftSize), t0 = Date.now(); let konustu = false, son = Date.now();
     iv = setInterval(() => {
       an.getByteTimeDomainData(buf); let m = 0; for (const v of buf) m = Math.max(m, Math.abs(v - 128));
+      sesSeviye(Math.min(1, m / 64).toFixed(2));
       if (m > 14) { konustu = true; son = Date.now(); }
       const bitti = (konustu && Date.now() - son > 900) || (!konustu && Date.now() - t0 > 8000) || Date.now() - t0 > 20000;
       if (bitti && rec.state === "recording") rec.stop();
