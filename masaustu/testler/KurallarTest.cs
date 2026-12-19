@@ -54,3 +54,16 @@ public class KurallarTest
         Assert.True(Ayarlar.Coz(null).KapatincaTepside);
     }
 }
+
+public class TazeAdresTest
+{
+    [Fact]
+    public void Taze_adres_onbellegi_atlar_ve_pencerede_kalir()
+    {
+        var a = Kurallar.TazeAdres(123456);
+        Assert.Equal(Kurallar.Adres + "?t=123456", a);
+        Assert.True(Kurallar.PencereIcinde(a));
+        Assert.True(Kurallar.MikrofonIzinli(a));
+        Assert.NotEqual(Kurallar.TazeAdres(1), Kurallar.TazeAdres(2));
+    }
+}

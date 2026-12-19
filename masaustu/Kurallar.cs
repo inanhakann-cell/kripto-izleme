@@ -11,6 +11,9 @@ namespace KriptoIzleme
         static bool PanelAdresi(string uri) =>
             uri != null && uri.StartsWith(Adres, StringComparison.OrdinalIgnoreCase);
 
+        /// <summary>Önbelleği atlayan adres: panel güncellemesi programda hemen görünür (GitHub Pages 10 dk önbellek tutar).</summary>
+        public static string TazeAdres(long damga) => Adres + "?t=" + damga;
+
         /// <summary>Mikrofon yalnız panelin kökenine (https + inanhakann-cell.github.io) verilir; WebView2 izin isteğinde
         /// yalnız kökeni gönderebildiği için yol değil alan adı karşılaştırılır. Başka hiçbir siteye verilmez.</summary>
         public static bool MikrofonIzinli(string uri) =>

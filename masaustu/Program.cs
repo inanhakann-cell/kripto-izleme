@@ -103,15 +103,22 @@ namespace KriptoIzleme
                 if (e.WebErrorStatus == CoreWebView2WebErrorStatus.OperationCanceled) return;
                 c.NavigateToString(HataSayfasi);
             };
-            c.Navigate(Kurallar.Adres);
+            TazeYukle();
+        }
+
+        DateTime yuklendi = DateTime.UtcNow;
+        void TazeYukle()
+        {
+            yuklendi = DateTime.UtcNow;
+            web.CoreWebView2?.Navigate(Kurallar.TazeAdres(DateTimeOffset.UtcNow.ToUnixTimeSeconds()));
         }
 
         const string HataSayfasi = "<!doctype html><meta charset=utf-8><body style=\"font-family:Segoe UI,sans-serif;" +
             "background:#f5f7f9;color:#0f172a;display:grid;place-items:center;height:100vh;margin:0\"><div style=text-align:center>" +
             "<h2>Panele ulaşılamadı</h2><p style=color:#64748b>İnternet bağlantını kontrol et. 30 saniye içinde kendim yeniden deneyeceğim.</p>" +
-            "<button onclick=\"location.href='" + Kurallar.Adres + "'\" style=\"padding:10px 18px;border-radius:10px;border:1px solid #e6e9ee;" +
+            "<button onclick=\"location.href='" + Kurallar.Adres + "?t='+Date.now()\" style=\"padding:10px 18px;border-radius:10px;border:1px solid #e6e9ee;" +
             "background:#fff;cursor:pointer;font:inherit\">Yeniden dene</button></div>" +
-            "<script>setTimeout(()=>location.href='" + Kurallar.Adres + "',30000)</script>";
+            "<script>setTimeout(()=>location.href='" + Kurallar.Adres + "?t='+Date.now(),30000)</script>";
 
         static void Tarayicida(string uri)
         {
@@ -125,7 +132,7 @@ namespace KriptoIzleme
             tepsi.Text = "Kripto İzleme (Alt+J)";
             var menu = new ContextMenuStrip();
             menu.Items.Add("Aç", null, (s, e) => Goster());
-            menu.Items.Add("Yenile", null, (s, e) => { Goster(); web.CoreWebView2?.Navigate(Kurallar.Adres); });
+            menu.Items.Add("Yenile", null, (s, e) => { Goster(); TazeYukle(); });
             menu.Items.Add(new ToolStripSeparator());
             var kapat = new ToolStripMenuItem("Kapatınca tepside beklesin") { CheckOnClick = true, Checked = ayar.KapatincaTepside };
             kapat.CheckedChanged += (s, e) => { ayar.KapatincaTepside = kapat.Checked; AyarKaydet(); };
@@ -148,6 +155,7 @@ namespace KriptoIzleme
         void Goster()
         {
             if (!Visible) Show();
+            if (DateTime.UtcNow - yuklendi > TimeSpan.FromHours(3)) TazeYukle();  // uzun süre tepside kaldıysa en yeni paneli getir
             if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
             Activate(); BringToFront();
             Yerel.SetForegroundWindow(Handle);
