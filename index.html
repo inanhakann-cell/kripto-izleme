@@ -83,6 +83,15 @@ header{position:sticky;top:0;z-index:5;background:var(--ust);backdrop-filter:blu
 .oynat{font:inherit;font-size:12px;font-weight:600;border:1px solid var(--cizgi);background:var(--yuzey);color:var(--yazi);border-radius:8px;padding:4px 10px;cursor:pointer;white-space:nowrap}
 .oynat:disabled{opacity:.5;cursor:default}
 .kol-detay{border-top:1px solid var(--cizgi);padding:12px 20px 14px}
+.rontgen{border-top:1px solid var(--cizgi);padding:10px 4px 4px;font-size:13px}
+.rontgen .rb{margin-bottom:6px;color:var(--soluk)}.rontgen .rb b{color:inherit;font-size:14px}
+.rontgen .rs{display:grid;grid-template-columns:minmax(96px,130px) 52px 1fr 58px;align-items:center;gap:8px;padding:3px 0}
+.rontgen .rs .b{margin:0;text-align:center;font-size:10px;padding:1px 4px}
+.rontgen .rbar{position:relative;height:8px;border-radius:4px;background:var(--gri-a)}
+.rontgen .rbar::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--cizgi)}
+.rontgen .rbar i{position:absolute;top:0;bottom:0;border-radius:4px}
+.rontgen .rs .sayi{text-align:right}.rontgen .rn{margin-top:6px;color:var(--soluk)}
+#liderler [data-coin]{cursor:pointer}
 .kol-detay .bas{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
 .kol-detay .bas b{font-size:14px}.kol-detay .kapat{border:0;background:none;color:var(--soluk);font-size:20px;line-height:1;cursor:pointer;padding:2px 6px}
 .kol-detay table{width:100%;border-collapse:collapse;font-size:12.5px}
@@ -235,6 +244,7 @@ header{position:sticky;top:0;z-index:5;background:var(--ust);backdrop-filter:blu
       </div>
       <div class="cipler" id="cipler"></div>
       <div id="grafik"></div>
+      <div class="rontgen" id="rontgen" hidden aria-live="polite"></div>
     </div>
 
     <div class="kart">
@@ -540,6 +550,7 @@ function yeniGrafik() {
 async function mumCiz() {
   const coin = secili;
   $("grafikBaslik").textContent = `${coin}USDT 1G — karar ve fiyat`;
+  rontgenCiz();
   $("fiyat").textContent = ""; $("grafikAlt").textContent = "Yükleniyor…";
   const m = await mumlar(coin);
   if (coin !== secili || sekme !== "mum") return;
@@ -669,13 +680,40 @@ function canliCiz(dakikalik) {
   if (acikKol) detayCiz();
   if (dakikalik) gunlukCiz();
 }
+function rontgen(c) {
+  const kollar = KOLLAR.map(k => ({k, w: ((D.agirlik || {})[k] || {})[c] || 0}));
+  return {kollar, net: kollar.reduce((t, x) => t + x.w, 0) / KOLLAR.length};
+}
+function rontgenCiz() {
+  const el = $("rontgen"); if (!el || !D) return;
+  if (sekme !== "mum") { el.hidden = true; return; }
+  const c = secili, r = rontgen(c), enb = Math.max(0.05, ...r.kollar.map(x => Math.abs(x.w)));
+  const yz = w => (w >= 0 ? "+" : "−") + Math.abs(w * 100).toLocaleString("tr-TR", {maximumFractionDigits: 1}) + "%";
+  const satir = x => {
+    const y = yon(x.w), gen = Math.abs(x.w) / enb * 50, renk = x.w >= 0 ? "#10b981" : "#ef4444";
+    const bar = x.w ? `<i style="${x.w >= 0 ? "left" : "right"}:50%;width:${gen.toFixed(1)}%;background:${renk}"></i>` : "";
+    return `<div class="rs"><span>${KOL_AD[x.k]}</span><span class="b ${y}">${YON_AD[y]}</span><span class="rbar">${bar}</span><span class="sayi ${x.w > 0 ? "y" : x.w < 0 ? "k" : ""}">${x.w ? yz(x.w) : "—"}</span></div>`;
+  };
+  const ny = yon(r.net), bos = r.kollar.every(x => !x.w);
+  el.innerHTML = `<div class="rb">Neden bu pozisyon? · <b>${esc(c)}</b></div>${r.kollar.map(satir).join("")}<div class="rn">${bos
+    ? "Dört kolun hiçbiri bu coinde pozisyon almadı."
+    : `Net: <b class="${ny === "L" ? "y" : ny === "S" ? "k" : ""}">${YON_AD[ny]} ${yz(r.net)}</b> · dört kolun ortalaması`}</div>`;
+  el.hidden = false;
+}
+function coinSec(c) {
+  if (!c) return;
+  secili = c;
+  if (sekme !== "mum") { const b = document.querySelector('.sekmeler [data-sekme="mum"]'); if (b) b.click(); }
+  else { ciplerCiz(); mumCiz(); }
+  rontgenCiz(); $("grafik").scrollIntoView({behavior: "smooth", block: "center"});
+}
 function liderCiz(n) {
   const satir = Object.keys(n).map(c => ({c, y: yon(n[c]), r: getiriOf(c)})).filter(x => x.r !== null)
     .map(x => ({...x, katki: n[x.c] * x.r, poz: Math.sign(n[x.c]) * x.r}));
   if (!satir.length) { $("liderler").hidden = true; return; }
   satir.sort((a, b) => b.katki - a.katki);
   const kaz = satir.filter(x => x.katki > 0).slice(0, 3), kay = satir.filter(x => x.katki < 0).slice(-3).reverse();
-  const cip = x => `<span class="lc"><span class="b ${x.y}">${x.y}</span>${esc(x.c)}<span class="sayi ${x.poz >= 0 ? "y" : "k"}">${fmtPct(x.poz)}</span></span>`;
+  const cip = x => `<span class="lc" data-coin="${esc(x.c)}" role="button" tabindex="0" title="${esc(x.c)} röntgeni"><span class="b ${x.y}">${x.y}</span>${esc(x.c)}<span class="sayi ${x.poz >= 0 ? "y" : "k"}">${fmtPct(x.poz)}</span></span>`;
   const L = $("liderler"); L.hidden = false;
   L.innerHTML = `<span class="lb">Günün liderleri</span>${kaz.map(cip).join("") || '<span class="lc" style="color:var(--soluk)">kazandıran yok</span>'}<span class="ayrac"></span>${kay.map(cip).join("") || '<span class="lc" style="color:var(--soluk)">kaybettiren yok</span>'}`;
 }
@@ -762,8 +800,10 @@ $("baslangic").addEventListener("change", e => { baslangic = Number(e.target.val
 document.querySelector(".sekmeler").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   sekme = b.dataset.sekme; document.querySelectorAll(".sekmeler button").forEach(x => x.setAttribute("aria-selected", x === b));
-  ciplerCiz(); grafikCiz();
+  ciplerCiz(); grafikCiz(); rontgenCiz();
 });
+$("liderler").addEventListener("click", e => { const b = e.target.closest("[data-coin]"); if (b) coinSec(b.dataset.coin); });
+$("liderler").addEventListener("keydown", e => { const b = e.target.closest("[data-coin]"); if (b && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); coinSec(b.dataset.coin); } });
 $("cipler").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.kol) { const k = b.dataset.kol; kolAcik.has(k) ? kolAcik.delete(k) : kolAcik.add(k); ciplerCiz(); kiyasCiz(); return; }
@@ -865,7 +905,9 @@ async function yerelSor(soru) {
   }
   if (niyet === "coin") {
     let f = FIYAT[arg]; if (!f) { f = await gunMumu(arg); if (f) FIYAT[arg] = {...f, ws: false}; }
-    const poz = n[arg] ? ` Portföyde ${n[arg] > 0 ? "long" : "short"} tarafındayız, ağırlığı ${yuzde(n[arg])}.` : " Portföyde bu coinde pozisyonumuz yok.";
+    const rg = rontgen(arg), dolu = rg.kollar.filter(x => x.w), bosK = rg.kollar.filter(x => !x.w);
+    const dokum = dolu.length ? ` Kollara bakınca: ${dolu.map(x => `${KOL_AD[x.k]} ${x.w > 0 ? "long" : "short"} ${yuzde(x.w)}`).join(", ")}${bosK.length ? `; ${bosK.map(x => KOL_AD[x.k]).join(" ve ")} bu coinde yok` : ""}.` : "";
+    const poz = (n[arg] ? ` Portföyde ${n[arg] > 0 ? "long" : "short"} tarafındayız, ağırlığı ${yuzde(n[arg])}.` : " Portföyde bu coinde pozisyonumuz yok.") + dokum;
     if (!f) return `${coinAd(arg)} fiyatına şu an ulaşamadım.${poz}`;
     const d = f.son / f.acilis - 1;
     return `${coinAd(arg)} şu an ${f.son < 1 ? f.son.toLocaleString("tr-TR", {maximumSignificantDigits: 4}) + " dolar" : dolar(f.son)}; bugün ${yuzde(d)} ${d >= 0 ? "yukarıda" : "aşağıda"}.${poz}`;
@@ -905,7 +947,9 @@ async function baglamMetni() {
   const sorular = ["bugün kâr zarar", "en çok kazandıran ve kaybettiren", "kilit", "kaçıncı gün", "sunucu sağlık",
     "btc trend kolu", "fonlama kolu", "emir akışı kolu", "ters hafıza kolu", "bitcoin fiyatı"];
   const c = await Promise.all(sorular.map(q => yerelSor(q).catch(() => null)));
-  return c.filter(Boolean).join("\n");
+  const n = net(D.agirlik), dokum = Object.keys(n).sort((a, b) => Math.abs(n[b]) - Math.abs(n[a]))
+    .map(x => `${x}: ` + KOLLAR.map(k => `${k} ${((((D.agirlik[k] || {})[x]) || 0) * 100).toFixed(1)}`).join(" ")).join("; ");
+  return [...c.filter(Boolean), dokum ? "Coin kol ağırlıkları (yüzde; artı long, eksi short): " + dokum : ""].filter(Boolean).join("\n");
 }
 function eylemUygula(e) {
   if (!e) return;
@@ -928,9 +972,13 @@ async function sunucuSor(soru, yerel) {
     return d.cevap;
   } catch (e) { return null; }
 }
+function coinAc(soru) {
+  try { const [ni, ar] = jarvisNiyet(sade(soru || "")); if (ni === "coin") coinSec(ar); } catch (e) {}
+}
 async function jarvisSor(soru) {
   // Önce Gemini (her şeyi anlar); yerel hesap kesin veri olarak bağlama eklenir. Gemini yoksa yerel cevap.
   const yerel = await yerelSor(soru).catch(() => null);
+  coinAc(soru);
   let cevap = await sunucuSor(soru, yerel);
   if (!cevap) cevap = yerel || YARDIM;
   jarvisGecmis.push({rol: "user", metin: soru}, {rol: "model", metin: cevap}); jarvisGecmis = jarvisGecmis.slice(-8);
@@ -1032,7 +1080,7 @@ async function kayitBasla() {
     durumYaz("Anlamaya çalışıyorum…");
     const d = await sesliSor(blob);
     if (d) {
-      if (d.duyulan) $("jarvisGir").value = d.duyulan;
+      if (d.duyulan) { $("jarvisGir").value = d.duyulan; coinAc(d.duyulan); }
       if (d.talimat_ekle) talimatEkle(d.talimat_ekle);
       eylemUygula(d.eylem);
       jarvisGecmis.push({rol: "user", metin: d.duyulan || "(sesli soru)"}, {rol: "model", metin: d.cevap}); jarvisGecmis = jarvisGecmis.slice(-8);
