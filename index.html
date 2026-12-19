@@ -171,6 +171,7 @@ header{position:sticky;top:0;z-index:5;background:var(--ust);backdrop-filter:blu
 .jk form{display:flex;gap:6px}.jk input{flex:1;min-width:0;border:1px solid var(--cizgi);background:var(--yuzey);color:var(--yazi);border-radius:10px;padding:9px 11px;font:inherit;font-size:14px}
 .jk .mik{width:40px;border:1px solid var(--cizgi);background:var(--yuzey);color:var(--yazi);border-radius:10px;cursor:pointer;display:grid;place-items:center}
 .jk .cevap{font-size:14px;line-height:1.5;min-height:21px;white-space:pre-line}.jk .cevap:empty::before{content:"Sor: kâr/zarar, liderler, kilitler, bir kol ya da coin fiyatı.";color:var(--soluk)}
+.jk .talimat{font-size:12px;color:var(--soluk)}.jk .talimat button{border:0;background:none;color:var(--soluk);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
 @media (prefers-reduced-motion:reduce){.jarvis-btn.dinliyor,.jk .mik.dinliyor{animation:none}}
 </style>
 </head>
@@ -255,6 +256,7 @@ header{position:sticky;top:0;z-index:5;background:var(--ust);backdrop-filter:blu
   </div>
   <form id="jarvisForm"><input id="jarvisGir" autocomplete="off" placeholder="Sor ya da mikrofona bas…" aria-label="Soru"><button type="button" class="mik" id="jarvisMik" aria-label="Mikrofon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></form>
   <div class="cevap" id="jarvisCevap" aria-live="polite"></div>
+  <div class="talimat" id="jarvisTalimat" hidden><span id="jarvisTalimatSay"></span> · <button type="button" id="jarvisTalimatSil">sil</button></div>
 </div>
 <script>
 "use strict";
@@ -830,7 +832,7 @@ const COIN_TAM = {BTC: "Bitcoin", ETH: "Ethereum", SOL: "Solana", DOGE: "Dogecoi
 const coinAd = c => COIN_TAM[c] || c;
 const liste = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " ve " + a[a.length - 1];
 const karZarar = x => x >= 0 ? "kârda" : "zararda";
-async function jarvisSor(soru) {
+async function yerelSor(soru) {
   if (!D) return "Veriler daha yükleniyor, birkaç saniye sonra tekrar sorar mısın?";
   const [niyet, arg] = jarvisNiyet(sade(soru)), n = net(D.agirlik), son = D.gunler[D.gunler.length - 1];
   const m = metrikler(D.gunler), top = m ? m.getiri : 0;
@@ -879,7 +881,53 @@ async function jarvisSor(soru) {
     if (d.s === "bayat") return `Dikkat, veri bayat görünüyor: son koşu ${BAYAT_SAAT} saatten eski. Sunucuyu kontrol etmen gerekebilir. ${kay}`;
     return `Her şey yolunda görünüyor. Sistem ${d.s === "kilit" ? "kilitte, nakitte bekliyor" : d.s === "notr" ? "tüm kollarda nakitte" : `aktif, ${Object.keys(net(D.agirlik)).length} coinde sanal pozisyon var`}. ${kay}`;
   }
-  return "Bunu henüz bilmiyorum. Bana bugünkü kâr zararı, en çok kazandıranları, kilitleri, bir kolu ya da bir coinin fiyatını sorabilirsin.";
+  return null;
+}
+const YARDIM = "Bunu şu an cevaplayamadım. Bana bugünkü kâr zararı, en çok kazandıranları, kilitleri, bir kolu ya da bir coinin fiyatını sorabilirsin.";
+const JARVIS_SOR_URL = "https://borsa-asistan-bot.onrender.com/jarvis/sor";
+let jarvisGecmis = [];
+function talimatlar() { try { return JSON.parse(localStorage.getItem("jarvisTalimat") || "[]"); } catch (e) { return []; } }
+function talimatCiz() {
+  const t = talimatlar(), el = $("jarvisTalimat"); if (!el) return;
+  el.hidden = !t.length; el.title = t.join("\n"); $("jarvisTalimatSay").textContent = `${t.length} talimat hatırlanıyor`;
+}
+function talimatEkle(x) {
+  const t = talimatlar().filter(y => y !== x); t.push(x);
+  try { localStorage.setItem("jarvisTalimat", JSON.stringify(t.slice(-10))); } catch (e) {}
+  talimatCiz();
+}
+async function baglamMetni() {
+  const sorular = ["bugün kâr zarar", "en çok kazandıran ve kaybettiren", "kilit", "kaçıncı gün", "sunucu sağlık",
+    "btc trend kolu", "fonlama kolu", "emir akışı kolu", "ters hafıza kolu", "bitcoin fiyatı"];
+  const c = await Promise.all(sorular.map(q => yerelSor(q).catch(() => null)));
+  return c.filter(Boolean).join("\n");
+}
+function eylemUygula(e) {
+  if (!e) return;
+  if (e === "tema_koyu" || e === "tema_acik") { const t = e === "tema_koyu" ? "dark" : "light"; try { localStorage.setItem("tema", t); } catch (x) {} temaUygula(t); if (D) grafikCiz(); }
+  else if (e === "canlandir") { if (!oynuyor) canlandir(); }
+  else if (e.startsWith("kol_")) { acikKol = e.slice(4); detayCiz(); $("kolDetay").scrollIntoView({behavior: "smooth", block: "nearest"}); }
+  else if (e === "detay_kapat") { acikKol = null; detayCiz(); }
+  else if (e === "grafik_mum" || e === "grafik_kiyas") { const b = document.querySelector(`.sekmeler [data-sekme="${e.slice(7)}"]`); if (b) b.click(); }
+}
+async function sunucuSor(soru) {
+  try {
+    const kes = new AbortController(), zaman = setTimeout(() => kes.abort(), 45000);
+    const r = await fetch(JARVIS_SOR_URL, {method: "POST", headers: {"Content-Type": "text/plain"}, signal: kes.signal,
+      body: JSON.stringify({soru, baglam: await baglamMetni(), gecmis: jarvisGecmis.slice(-8), talimatlar: talimatlar()})});
+    clearTimeout(zaman);
+    if (!r.ok) return null;
+    const d = await r.json(); if (!d || !d.cevap) return null;
+    if (d.talimat_ekle) talimatEkle(d.talimat_ekle);
+    eylemUygula(d.eylem);
+    return d.cevap;
+  } catch (e) { return null; }
+}
+async function jarvisSor(soru) {
+  let cevap = await yerelSor(soru);
+  if (cevap === null) cevap = (await sunucuSor(soru)) || YARDIM;
+  jarvisGecmis.push({rol: "user", metin: soru}, {rol: "model", metin: cevap}); jarvisGecmis = jarvisGecmis.slice(-8);
+  return cevap;
 }
 function jarvisSes() {
   const t = speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith("tr"));
@@ -920,7 +968,7 @@ async function jarvisKonus(metin) {
 }
 async function jarvisCalis(soru) {
   if (!soru || !soru.trim()) return;
-  $("jarvisGir").value = soru; const c = $("jarvisCevap"); c.textContent = "…";
+  $("jarvisGir").value = soru; const c = $("jarvisCevap"); c.textContent = "Düşünüyorum…";
   const cevap = await jarvisSor(soru); c.textContent = cevap; if (cevap.length > 20) $("jarvisSesTur").textContent = "ses: hazırlanıyor…"; jarvisKonus(cevap);
 }
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -941,6 +989,8 @@ $("jarvisKutu").addEventListener("pointerdown", sesKilidiAc, true);
 $("jarvis").addEventListener("click", () => { sesKilidiAc(); const k = $("jarvisKutu"); if (k.hidden) { k.hidden = false; jarvisDinle(); } else $("jarvisGir").focus(); });
 $("jarvisKapat").addEventListener("click", () => { $("jarvisKutu").hidden = true; if (dinleyici) try { dinleyici.abort(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} try { oynatici.pause(); } catch (e) {} sesSira++; });
 $("jarvisMik").addEventListener("click", jarvisDinle);
+$("jarvisTalimatSil").addEventListener("click", () => { try { localStorage.removeItem("jarvisTalimat"); } catch (e) {} talimatCiz(); });
+talimatCiz();
 $("jarvisForm").addEventListener("submit", e => { e.preventDefault(); jarvisCalis($("jarvisGir").value); });
 $("jarvisKutu").addEventListener("click", e => { const b = e.target.closest("[data-soru]"); if (b) jarvisCalis(b.dataset.soru); });
 yukle(true);
