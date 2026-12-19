@@ -896,6 +896,11 @@ function talimatEkle(x) {
   try { localStorage.setItem("jarvisTalimat", JSON.stringify(t.slice(-10))); } catch (e) {}
   talimatCiz();
 }
+let baglamOnbellek = "", baglamZaman = 0;
+async function baglamHizli() {
+  if (Date.now() - baglamZaman > 30000 || !baglamOnbellek) { baglamOnbellek = await baglamMetni(); baglamZaman = Date.now(); }
+  return baglamOnbellek;
+}
 async function baglamMetni() {
   const sorular = ["bugün kâr zarar", "en çok kazandıran ve kaybettiren", "kilit", "kaçıncı gün", "sunucu sağlık",
     "btc trend kolu", "fonlama kolu", "emir akışı kolu", "ters hafıza kolu", "bitcoin fiyatı"];
@@ -914,7 +919,7 @@ async function sunucuSor(soru, yerel) {
   try {
     const kes = new AbortController(), zaman = setTimeout(() => kes.abort(), 45000);
     const r = await fetch(JARVIS_SOR_URL, {method: "POST", headers: {"Content-Type": "text/plain"}, signal: kes.signal,
-      body: JSON.stringify({soru, baglam: (yerel ? "Bu soruyla ilgili kesin hesap: " + yerel + "\n" : "") + await baglamMetni(), gecmis: jarvisGecmis.slice(-8), talimatlar: talimatlar()})});
+      body: JSON.stringify({soru, baglam: (yerel ? "Bu soruyla ilgili kesin hesap: " + yerel + "\n" : "") + await baglamHizli(), gecmis: jarvisGecmis.slice(-8), talimatlar: talimatlar()})});
     clearTimeout(zaman);
     if (!r.ok) return null;
     const d = await r.json(); if (!d || !d.cevap) return null;
@@ -987,10 +992,22 @@ async function yaziyaDok(blob) {
     const d = await r.json(); return d && d.metin ? d.metin : null;
   } catch (e) { return null; }
 }
+const b64 = blob => new Promise((ok, red) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] || ""); r.onerror = red; r.readAsDataURL(blob); });
+async function sesliSor(blob) {  // tek istek: Gemini sesi dinler + cevaplar
+  try {
+    const kes = new AbortController(), z = setTimeout(() => kes.abort(), 30000);
+    const r = await fetch(JARVIS_SOR_URL, {method: "POST", headers: {"Content-Type": "text/plain"}, signal: kes.signal,
+      body: JSON.stringify({ses: await b64(blob), tur: blob.type || "audio/webm", baglam: await baglamHizli(), gecmis: jarvisGecmis.slice(-8), talimatlar: talimatlar()})});
+    clearTimeout(z); if (!r.ok) return null;
+    const d = await r.json(); return d && d.cevap ? d : null;
+  } catch (e) { return null; }
+}
+let acikAkis = null;  // kutu açıkken mikrofon hazır bekler (her seferinde yeniden açılmaz)
+function akisKapat() { if (acikAkis) { acikAkis.getTracks().forEach(t => t.stop()); acikAkis = null; } }
 async function kayitBasla() {
   if (kayit) { if (kayit.rec.state === "recording") kayit.rec.stop(); return; }
-  let akis;
-  try { akis = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true}}); }
+  let akis = acikAkis && acikAkis.getAudioTracks().some(t => t.readyState === "live") ? acikAkis : null;
+  if (!akis) try { akis = acikAkis = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true}}); }
   catch (e) { durumYaz("Mikrofon izni verilmedi; tarayıcı ayarından izin ver ya da yazarak sor."); return; }
   const tur = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm", "audio/ogg"].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || "";
   let rec; try { rec = new MediaRecorder(akis, tur ? {mimeType: tur} : undefined); } catch (e) { akis.getTracks().forEach(t => t.stop()); return eskiDinle(); }
@@ -1003,19 +1020,28 @@ async function kayitBasla() {
     iv = setInterval(() => {
       an.getByteTimeDomainData(buf); let m = 0; for (const v of buf) m = Math.max(m, Math.abs(v - 128));
       if (m > 14) { konustu = true; son = Date.now(); }
-      const bitti = (konustu && Date.now() - son > 1300) || (!konustu && Date.now() - t0 > 8000) || Date.now() - t0 > 20000;
+      const bitti = (konustu && Date.now() - son > 900) || (!konustu && Date.now() - t0 > 8000) || Date.now() - t0 > 20000;
       if (bitti && rec.state === "recording") rec.stop();
     }, 100);
   } catch (e) {}
   rec.onstop = async () => {
-    clearInterval(iv); try { if (ctx) ctx.close(); } catch (e) {} akis.getTracks().forEach(t => t.stop()); kayit = null; isaret(false);
+    clearInterval(iv); try { if (ctx) ctx.close(); } catch (e) {} kayit = null; isaret(false);
+    if ($("jarvisKutu").hidden) akisKapat();
     const blob = new Blob(parca, {type: (rec.mimeType || tur || "audio/webm").split(";")[0]});
     if (blob.size < 1200) { durumYaz("Sesini duyamadım; düğmeye basıp tekrar konuş."); return; }
     durumYaz("Anlamaya çalışıyorum…");
-    const metin = await yaziyaDok(blob);
+    const d = await sesliSor(blob);
+    if (d) {
+      if (d.duyulan) $("jarvisGir").value = d.duyulan;
+      if (d.talimat_ekle) talimatEkle(d.talimat_ekle);
+      eylemUygula(d.eylem);
+      jarvisGecmis.push({rol: "user", metin: d.duyulan || "(sesli soru)"}, {rol: "model", metin: d.cevap}); jarvisGecmis = jarvisGecmis.slice(-8);
+      durumYaz(d.cevap); jarvisKonus(d.cevap); baglamZaman = 0; return;
+    }
+    const metin = await yaziyaDok(blob);  // yedek yol
     if (metin) jarvisCalis(metin); else durumYaz("Söylediğini anlayamadım; tekrar dene ya da yaz.");
   };
-  rec.start(250); kayit = {rec}; isaret(true); durumYaz("Dinliyorum… konuş, susunca kendim anlarım.");
+  rec.start(200); kayit = {rec}; isaret(true); durumYaz("Dinliyorum… konuş, susunca kendim anlarım.");
 }
 function eskiDinle() {
   if (!SR) { durumYaz("Bu tarayıcıda mikrofon yok; yazarak sorabilirsin."); return; }
@@ -1029,8 +1055,8 @@ function eskiDinle() {
   } catch (e) { dinleyici = null; }
 }
 function jarvisDinle() { try { speechSynthesis.cancel(); } catch (e) {} try { oynatici.pause(); } catch (e) {} return KAYIT_OK ? kayitBasla() : eskiDinle(); }
-$("jarvis").addEventListener("click", () => { sesKilidiAc(); const k = $("jarvisKutu"); if (k.hidden) { k.hidden = false; jarvisDinle(); } else $("jarvisGir").focus(); });
-$("jarvisKapat").addEventListener("click", () => { $("jarvisKutu").hidden = true; if (dinleyici) try { dinleyici.abort(); } catch (e) {} if (kayit) try { kayit.rec.stop(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} try { oynatici.pause(); } catch (e) {} sesSira++; });
+$("jarvis").addEventListener("click", () => { sesKilidiAc(); baglamHizli(); const k = $("jarvisKutu"); if (k.hidden) { k.hidden = false; jarvisDinle(); } else $("jarvisGir").focus(); });
+$("jarvisKapat").addEventListener("click", () => { $("jarvisKutu").hidden = true; if (dinleyici) try { dinleyici.abort(); } catch (e) {} if (kayit) try { kayit.rec.stop(); } catch (e) {} akisKapat(); try { speechSynthesis.cancel(); } catch (e) {} try { oynatici.pause(); } catch (e) {} sesSira++; });
 $("jarvisMik").addEventListener("click", jarvisDinle);
 $("jarvisTalimatSil").addEventListener("click", () => { try { localStorage.removeItem("jarvisTalimat"); } catch (e) {} talimatCiz(); });
 talimatCiz();
