@@ -254,15 +254,15 @@ body{padding-bottom:26px}.jk{bottom:38px}
 :root[data-theme=dark] body{background:radial-gradient(1000px 520px at 50% 30%,rgba(45,212,191,.07),transparent 65%),radial-gradient(900px 400px at 50% -10%,rgba(16,185,129,.08),transparent 60%),var(--bg)}
 :root[data-theme=dark] .kart{background:linear-gradient(180deg,rgba(14,26,38,.86),rgba(9,17,26,.86));border-color:rgba(45,212,191,.2);box-shadow:inset 0 1px 0 rgba(94,234,212,.06),0 0 0 1px rgba(45,212,191,.03),0 0 22px rgba(45,212,191,.05),0 12px 32px rgba(0,0,0,.4)}
 :root[data-theme=dark] .kart.orta{border-color:rgba(45,212,191,.38);box-shadow:inset 0 1px 0 rgba(94,234,212,.08),0 0 32px rgba(45,212,191,.12),0 12px 32px rgba(0,0,0,.4)}
-:root[data-theme=dark] .kol-dugum circle:nth-child(2){filter:drop-shadow(0 0 6px rgba(16,185,129,.55))}
+
 :root[data-theme=dark] .ag-sekme{background:none;gap:6px}
 :root[data-theme=dark] .ag-sekme button{border:1px solid var(--cizgi);text-transform:uppercase;letter-spacing:.04em;font-size:11px}
 :root[data-theme=dark] .ag-sekme button[aria-selected=true]{border-color:#2dd4bf;color:#5eead4;background:rgba(45,212,191,.08);box-shadow:0 0 12px rgba(45,212,191,.25),inset 0 0 8px rgba(45,212,191,.12)}
 .akim{fill:none;stroke-width:1.6;opacity:.5}
 #yorunge .dugum-ad,#yorunge .dugum-alt{paint-order:stroke;stroke:var(--kart);stroke-width:5px;stroke-linejoin:round}
-:root[data-theme=dark] .akim{opacity:.85}:root[data-theme=dark] .akim.y{filter:drop-shadow(0 0 3px #10b981)}:root[data-theme=dark] .akim.k{filter:drop-shadow(0 0 3px #ef4444)}
+:root[data-theme=dark] .akim{opacity:.9}
 .lider-kure{cursor:pointer}.lider-kure .dis{fill:none;stroke-width:1.5;stroke:rgba(255,255,255,.5)}
-:root[data-theme=dark] .lider-kure.y{filter:drop-shadow(0 0 7px rgba(16,185,129,.75))}:root[data-theme=dark] .lider-kure.k{filter:drop-shadow(0 0 7px rgba(239,68,68,.75))}
+.lider-kure .hale{opacity:.35}:root[data-theme=dark] .lider-kure .hale{opacity:.75}
 .lider-kure:focus{outline:none}.lider-kure:focus-visible .dis{stroke:var(--yazi);stroke-width:2.5}
 .lk-ad{font-size:10.5px;font-weight:800;fill:#fff;letter-spacing:.02em}
 .lk-yz{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}.lider-kure.y .lk-yz{fill:var(--yesil-k)}.lider-kure.k .lk-yz{fill:var(--kirmizi-k)}
@@ -279,6 +279,66 @@ body{padding-bottom:26px}.jk{bottom:38px}
 :root[data-theme=dark] .telemetri{color:#5eead4;border-top-color:rgba(45,212,191,.25);background:rgba(5,11,19,.9)}
 :root[data-theme=dark] .telemetri b{color:#99f6e4}
 @media (max-width:640px){.ekg{width:100%;height:32px}.kure{width:44px;height:44px}.dalga{height:34px;gap:2px}.dalga i{width:2.5px}.telemetri{justify-content:flex-start}}
+/* ---- kokpit 3: video koreografisi ---- */
+:root{--radar2:rgba(16,185,129,.18)}
+:root[data-theme=dark]{--bg:#03080e;--kart:#08111a;--radar:rgba(45,212,191,.05);--radar2:rgba(94,234,212,.34)}
+:root[data-theme=dark] .kart{background:linear-gradient(180deg,rgba(12,22,33,.92),rgba(6,12,19,.95))}
+.yorunge::after,.baloncuk::after{background:conic-gradient(from 0deg,transparent 0deg,transparent 280deg,var(--radar) 300deg,var(--radar2) 358deg,rgba(94,234,212,.55) 359.5deg,transparent 360deg);animation-duration:9s}
+:root:not([data-theme=dark]) .yorunge::after,:root:not([data-theme=dark]) .baloncuk::after{opacity:.6}
+.arena{position:relative}
+.arena-canli{position:absolute;left:14px;top:10px;z-index:3;display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:7px;border:1px solid var(--yesil);color:var(--yesil-k);background:var(--yesil-a)}
+.arena-canli.k{border-color:var(--kirmizi);color:var(--kirmizi-k);background:var(--kirmizi-a)}
+.arena-canli i{width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 6px currentColor;animation:ekgNabiz 1.6s ease-in-out infinite}
+.arena-canli[hidden]{display:none}
+.gir{animation:arenaGir .5s cubic-bezier(.2,.8,.2,1)}@keyframes arenaGir{from{opacity:0;transform:scale(.97)}}
+.cekirdek-halka circle{fill:none}
+.cekirdek-halka .h1{stroke:#2dd4bf;stroke-opacity:.55;stroke-width:1.5;stroke-dasharray:4 7;transform-origin:300px 210px;animation:dn 24s linear infinite}
+.cekirdek-halka .h2{stroke:#2dd4bf;stroke-opacity:.25;stroke-width:1;transform-origin:300px 210px;animation:cekNefes 3.6s ease-in-out infinite}
+.cekirdek-halka .h3{stroke:#2dd4bf;stroke-opacity:.12;stroke-width:1;stroke-dasharray:1 5;transform-origin:300px 210px;animation:dn 40s linear infinite reverse}
+@keyframes cekNefes{50%{transform:scale(1.06);stroke-opacity:.45}}
+.lider-kure{transform-box:fill-box;transform-origin:center;animation:suz 6s ease-in-out infinite}
+.lider-kure:nth-of-type(2n){animation-delay:-2s}.lider-kure:nth-of-type(3n){animation-delay:-4s}
+@keyframes suz{50%{transform:translateY(-4px)}}
+.ekg{width:210px;height:42px;display:block}.ekg:not([hidden]){margin-left:auto}.ekg:not([hidden])+.bakiye{margin-left:0}
+.durum{flex-wrap:wrap}.nabiz-iz{flex:1 0 100%;width:100%;height:26px;margin:2px 0 -4px;overflow:visible}
+.nabiz-iz path{fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.nabiz-iz .taban{stroke:var(--halka2);opacity:.6}
+.nabiz-iz .parla{stroke:var(--yesil);stroke-dasharray:46 260;stroke-dashoffset:306;animation:nabizAk 2.2s linear infinite;filter:drop-shadow(0 0 4px var(--yesil))}
+@keyframes nabizAk{to{stroke-dashoffset:0}}
+.durum.bayat .nabiz-iz .parla,.durum.kilit .nabiz-iz .parla,.durum.notr .nabiz-iz .parla{animation:none;opacity:0}
+.mgrafik{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.dalga-iz{width:90px;height:20px;overflow:visible}.dalga-iz polyline{fill:none;stroke:#2dd4bf;stroke-width:1.5;stroke-linejoin:round}
+:root[data-theme=dark] .dalga-iz polyline{filter:drop-shadow(0 0 3px #2dd4bf)}.dalga-iz .es{stroke:var(--soluk);stroke-dasharray:2 2;stroke-width:1}
+.aralik,.kbar{position:relative;width:90px;height:5px;border-radius:3px;background:var(--halka)}
+.aralik::after,.kbar .es{content:"";position:absolute;top:-3px;bottom:-3px;width:1.5px;left:calc(var(--e,0) * 100%);background:var(--soluk)}
+.aralik i{position:absolute;top:0;bottom:0;left:0;width:calc(var(--v,0) * 100%);border-radius:3px;background:var(--yesil);transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.aralik.k i{background:var(--kirmizi)}
+.kbar{background:linear-gradient(90deg,var(--halka),rgba(45,212,191,.35) 50%,var(--halka))}
+.kbar .isik{position:absolute;top:50%;left:calc(var(--v,.5) * 100%);width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--yesil);box-shadow:0 0 8px var(--yesil),0 0 16px var(--yesil);transition:left 1.2s cubic-bezier(.2,.8,.2,1)}
+.kbar.k .isik{background:var(--kirmizi);box-shadow:0 0 8px var(--kirmizi)}
+.kbar.pasif .isik{background:#2dd4bf;box-shadow:0 0 10px #2dd4bf;opacity:.5}
+.pasif{animation:nefesTara 2.8s ease-in-out infinite}@keyframes nefesTara{0%,100%{opacity:.32}50%{opacity:.62}}
+.ibre .dg{transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1)}
+.ibre .ig{transform-box:view-box;transform-origin:22px 23px;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.ibre.pasif .dg{stroke:none}
+.kure{position:relative;width:72px;height:72px;overflow:hidden;background:radial-gradient(circle at 38% 32%,#f0fdfa 0,#99f6e4 16%,#14b8a6 46%,#0f766e 72%,#022c22 100%)}
+.kure .plazma{position:absolute;inset:-20%;background:conic-gradient(from 0deg,transparent,rgba(240,253,250,.55),transparent 30%,rgba(94,234,212,.5),transparent 60%,rgba(255,255,255,.35),transparent);mix-blend-mode:screen;opacity:.8;animation:dn 7s linear infinite;border-radius:50%}
+.dalga{height:72px;gap:3px}.dalga i{width:3px;height:calc(3px + var(--sv) * 66px * var(--k))}
+.kure-dugme:not(.dinliyor):not(.konusuyor) .dalga i{animation:bekleDalga 2.6s ease-in-out infinite;animation-delay:calc(var(--k) * -2.6s)}
+@keyframes bekleDalga{0%,100%{height:3px}50%{height:calc(4px + 8px * var(--k))}}
+@keyframes dalgaK{0%,100%{height:5px}50%{height:calc(8px + 52px * var(--k))}}
+.kure-dugme.konusuyor.senkron .dalga i{animation:none}
+.kure-alan{margin-top:-6px}
+.can-btn{position:relative}.can-btn.acik::after{content:attr(data-sev);position:absolute;right:-6px;top:-7px;font-size:9.5px;font-weight:700;padding:0 4px;border-radius:6px;background:var(--amber);color:#111827;line-height:15px}
+.telemetri{justify-content:flex-start}
+.telemetri .t-ws{flex:none;text-shadow:0 0 8px rgba(45,212,191,.35)}
+.telemetri .t-liq{flex:1;min-width:0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.kayan{display:inline-block;white-space:nowrap;padding-left:100%;animation:kay var(--sure,20s) linear infinite}.kayan.dur{padding-left:0;animation:none}
+@keyframes kay{to{transform:translateX(-50%)}}
+:root[data-theme=dark] .telemetri .t-liq .k b{text-shadow:0 0 8px rgba(248,113,113,.6)}:root[data-theme=dark] .telemetri .t-liq .y b{text-shadow:0 0 8px rgba(74,222,128,.6)}
+@media (max-width:1400px){.ekg{width:170px}}
+@media (max-width:640px){.ekg{width:100%;height:34px}.kure{width:48px;height:48px}.dalga{height:44px;gap:2px}.dalga i{width:2.5px;height:calc(3px + var(--sv) * 40px * var(--k))}.nabiz-iz{display:none}.arena-canli{left:8px;top:6px;font-size:10.5px}}
+@media (prefers-reduced-motion:reduce){.cekirdek-halka circle,.lider-kure,.nabiz-iz .parla,.pasif,.kure .plazma,.kure-dugme .dalga i,.arena-canli i,.gir{animation:none!important}}
 @media (prefers-reduced-motion:reduce){.yorunge::after,.baloncuk::after,.kure,.kure-dugme.konusuyor .dalga i{animation:none}}
 
 .can-btn.acik{color:var(--amber-k);border-color:var(--amber);background:var(--amber-a)}
@@ -294,7 +354,7 @@ body{padding-bottom:26px}.jk{bottom:38px}
     <div class="ad"><b>Kripto İzleme</b><span>— Trading Desk · sanal, gerçek para yok</span></div>
     <span class="rozet" id="ustRozet"><span class="nokta"></span><span id="ustRozetYazi">Yükleniyor…</span></span>
     <span class="rozet kay yok" id="kayRozet" title="7/24 veri kaydedici"><span class="nokta"></span><span id="kayYazi">Kaydedici —</span></span>
-    <svg id="ekg" class="ekg" viewBox="0 0 150 36" preserveAspectRatio="none" hidden role="img"></svg>
+    <canvas id="ekg" class="ekg pasif" role="img" aria-label="Gün içi canlı K/Z nabzı"></canvas>
     <div class="bakiye">
       <small>Toplam portföy değeri
         <select id="baslangic" aria-label="Başlangıç bakiyesi"><option value="1000">$1.000 ile</option><option value="10000">$10.000 ile</option></select>
@@ -318,21 +378,23 @@ body{padding-bottom:26px}.jk{bottom:38px}
       <div class="kb"><h2>Performans metrikleri</h2><span class="etiket" id="gunEtiket">—</span></div>
       <div class="metrik"><div><span>Sharpe (yıllık)</span><div class="mdeger"><b class="sayi" id="mSharpe">—</b><svg class="ibre pasif" id="gSharpe" width="44" height="26" viewBox="0 0 44 26" aria-hidden="true"></svg></div></div><svg id="spark" width="110" height="30" aria-hidden="true"></svg></div>
       <div class="metrik"><div><span>Max düşüş</span><div class="mdeger"><b class="sayi" id="mDD">—</b><svg class="ibre pasif" id="gDD" width="44" height="26" viewBox="0 0 44 26" aria-hidden="true"></svg></div></div><span class="etiket">zirveden</span></div>
-      <div class="metrik"><div><span>Korelasyon</span><div class="mdeger"><b class="sayi" id="mKor">—</b><svg class="ibre pasif" id="gKor" width="44" height="26" viewBox="0 0 44 26" aria-hidden="true"></svg></div></div><span class="etiket">kollar arası · 60 g</span></div>
-      <div class="metrik"><div><span>00:05 kayma</span><div class="mdeger"><b class="sayi" id="mKayma">—</b><svg class="ibre pasif" id="gKayma" width="44" height="26" viewBox="0 0 44 26" aria-hidden="true"></svg></div></div><span class="etiket">ciro ağırlıklı üst sınır</span></div>
+      <div class="metrik"><div><span>Korelasyon</span><div class="mdeger"><b class="sayi" id="mKor">—</b><svg class="ibre pasif" id="gKor" width="44" height="26" viewBox="0 0 44 26" aria-hidden="true"></svg></div></div><span class="mgrafik"><svg id="kDalga" class="dalga-iz pasif" viewBox="0 0 90 20" preserveAspectRatio="none" aria-hidden="true"></svg><span class="aralik pasif" id="kAralik"><i></i></span><span class="etiket">kollar arası · 60 g</span></span></div>
+      <div class="metrik"><div><span>00:05 kayma</span><div class="mdeger"><b class="sayi" id="mKayma">—</b><svg class="ibre pasif" id="gKayma" width="44" height="26" viewBox="0 0 44 26" aria-hidden="true"></svg></div></div><span class="mgrafik"><span class="kbar pasif" id="kBar"><i class="es"></i><i class="isik"></i></span><span class="etiket">ciro ağırlıklı üst sınır</span></span></div>
     </div>
 
     <div class="kart orta">
       <div class="kb"><h2>Orbital karar ağı<span class="alt" id="agAlt">4 kol · 2 kilit · 2 sensör</span></h2><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><div class="ag-sekme" role="tablist" aria-label="Görünüm"><button role="tab" aria-selected="true" data-ag="orbital">Orbital Ağ</button><button role="tab" aria-selected="false" data-ag="baloncuk">Baloncuklar</button></div><span class="etiket" id="sonraki">—</span><button class="oynat" id="oynat" title="Son 03:05 kararını gerçek veriyle adım adım oynatır">▶ Kararı Canlandır</button></div></div>
+      <div class="arena" id="arena"><span class="arena-canli" id="arenaCanli" hidden></span>
       <div class="yorunge" id="yorungeKap"><div id="yorunge"></div><div class="sahne" id="sahne" aria-live="polite"></div></div>
       <div class="baloncuk" id="baloncuk" hidden><canvas role="img" aria-label="Pozisyon baloncukları: boyut ağırlık, renk canlı gün içi K/Z"></canvas><small>Boyut: ağırlık · renk: canlı gün içi K/Z · dokun: grafik + röntgen</small></div>
-      <div class="kure-alan"><button class="kure-dugme" id="kure" type="button" aria-label="Jarvis'e sesli sor"><span class="dalga sag"><i style="--k:0.25"></i><i style="--k:0.4"></i><i style="--k:0.55"></i><i style="--k:0.35"></i><i style="--k:0.7"></i><i style="--k:0.9"></i><i style="--k:0.6"></i><i style="--k:1"></i><i style="--k:0.8"></i><i style="--k:0.95"></i><i style="--k:0.5"></i><i style="--k:0.75"></i><i style="--k:0.45"></i><i style="--k:0.3"></i></span><span class="kure"></span><span class="dalga"><i style="--k:0.25"></i><i style="--k:0.4"></i><i style="--k:0.55"></i><i style="--k:0.35"></i><i style="--k:0.7"></i><i style="--k:0.9"></i><i style="--k:0.6"></i><i style="--k:1"></i><i style="--k:0.8"></i><i style="--k:0.95"></i><i style="--k:0.5"></i><i style="--k:0.75"></i><i style="--k:0.45"></i><i style="--k:0.3"></i></span></button><span class="kure-yazi" id="kureYazi" aria-live="polite">Jarvis hazır · dokun ve konuş</span></div>
+      </div>
+      <div class="kure-alan"><button class="kure-dugme" id="kure" type="button" aria-label="Jarvis'e sesli sor"><span class="dalga sag"><i style="--k:0.2"></i><i style="--k:0.35"></i><i style="--k:0.5"></i><i style="--k:0.3"></i><i style="--k:0.65"></i><i style="--k:0.85"></i><i style="--k:0.55"></i><i style="--k:1"></i><i style="--k:0.75"></i><i style="--k:0.95"></i><i style="--k:0.45"></i><i style="--k:0.7"></i><i style="--k:0.4"></i><i style="--k:0.6"></i><i style="--k:0.3"></i><i style="--k:0.25"></i></span><span class="kure"><i class="plazma"></i></span><span class="dalga"><i style="--k:0.2"></i><i style="--k:0.35"></i><i style="--k:0.5"></i><i style="--k:0.3"></i><i style="--k:0.65"></i><i style="--k:0.85"></i><i style="--k:0.55"></i><i style="--k:1"></i><i style="--k:0.75"></i><i style="--k:0.95"></i><i style="--k:0.45"></i><i style="--k:0.7"></i><i style="--k:0.4"></i><i style="--k:0.6"></i><i style="--k:0.3"></i><i style="--k:0.25"></i></span></button><span class="kure-yazi" id="kureYazi" aria-live="polite">Jarvis hazır · dokun ve konuş</span></div>
       <div class="kol-detay" id="kolDetay" hidden></div>
     </div>
 
     <div class="kart">
       <div class="kb"><h2>Bot durumu &amp; karne<span class="alt">Ön kayıt · Aşama 1 geçiş ölçütleri</span></h2></div>
-      <div class="durum" id="durumKutu"><span class="nokta" style="width:12px;height:12px"></span><div><div class="buyuk" id="durumYazi">—</div><small id="durumAlt">—</small></div></div>
+      <div class="durum" id="durumKutu"><span class="nokta" style="width:12px;height:12px"></span><div><div class="buyuk" id="durumYazi">—</div><small id="durumAlt">—</small></div><svg class="nabiz-iz" viewBox="0 0 120 30" preserveAspectRatio="none" aria-hidden="true"><path class="taban" d="M0 15H38l5-9 6 20 6-24 6 18 4-5H120"/><path class="parla" d="M0 15H38l5-9 6 20 6-24 6 18 4-5H120"/></svg></div>
       <ul class="karne" id="karne"></ul>
       <div class="ayak" id="ayak">—</div>
     </div>
@@ -496,15 +558,38 @@ function kaydediciCiz() {
   $("kayYazi").textContent = gec === null ? "Kaydedici: kalp yok" : `Kaydedici ${iyi ? "sağlıklı" : "kontrol et"} · son yazım ${saat}`;
   r.title = `Gece ölçümü (03:05). Dün: ${oz.tasfiye ?? "—"} tasfiye, ${oz.defter ?? "—"} defter dk, kopma ${oz.kopma_dk ?? "—"} dk. Anlık kopma alarmı Telegram bekçisinden gelir.`;
 }
-function ibreCiz(id, v, min, max, esik, iyi) {  // yarım daire mini ibre; veri yoksa yalnız sönük iz
-  const el = $(id), R = 18, cx = 22, cy = 23, nok = f => { const a = Math.PI * (1 - f); return [(cx + R * Math.cos(a)).toFixed(1), (cy - R * Math.sin(a)).toFixed(1)]; };
-  const oran = x => Math.max(0, Math.min(1, (x - min) / (max - min))), yay = f => { const [x, y] = nok(f); return `M${cx - R} ${cy}A${R} ${R} 0 0 1 ${x} ${y}`; };
-  let h = `<path class="iz" d="${yay(1)}"/>`;
-  if (esik != null) { const [x, y] = nok(oran(esik)), a = Math.PI * (1 - oran(esik)); h += `<line class="es" x1="${x}" y1="${y}" x2="${(cx + (R - 6) * Math.cos(a)).toFixed(1)}" y2="${(cy - (R - 6) * Math.sin(a)).toFixed(1)}"/>`; }
-  if (v == null || !isFinite(v)) { el.setAttribute("class", "ibre pasif"); el.innerHTML = h; return; }
-  const f = oran(v), [x, y] = nok(f), a = Math.PI * (1 - f);
-  h += (f > 0.005 ? `<path class="dg ${iyi(v) ? "y" : "k"}" d="${yay(f)}"/>` : "") + `<line class="ig" x1="${cx}" y1="${cy}" x2="${(cx + (R - 3) * Math.cos(a)).toFixed(1)}" y2="${(cy - (R - 3) * Math.sin(a)).toFixed(1)}"/><circle class="mk" cx="${cx}" cy="${cy}" r="2.2"/>`;
-  el.setAttribute("class", "ibre"); el.innerHTML = h;
+function ibreCiz(id, v, min, max, esik, iyi) {  // yarım daire mini ibre; veri yoksa dinlenme konumunda sönük, gelince yumuşak kalibre
+  const el = $(id), oran = x => Math.max(0, Math.min(1, (x - min) / (max - min)));
+  if (!el.querySelector(".ig")) el.innerHTML = '<path class="iz" d="M4 23A18 18 0 0 1 40 23"/><line class="es"/><path class="dg" d="M4 23A18 18 0 0 1 40 23" pathLength="100"/><line class="ig" x1="22" y1="23" x2="8" y2="23"/><circle class="mk" cx="22" cy="23" r="2.2"/>';
+  const es = el.querySelector(".es");
+  if (esik != null) { const a = Math.PI * (1 - oran(esik)); es.setAttribute("x1", (22 + 18 * Math.cos(a)).toFixed(1)); es.setAttribute("y1", (23 - 18 * Math.sin(a)).toFixed(1)); es.setAttribute("x2", (22 + 12 * Math.cos(a)).toFixed(1)); es.setAttribute("y2", (23 - 12 * Math.sin(a)).toFixed(1)); }
+  else es.removeAttribute("x1");
+  const var_ = v != null && isFinite(v), f = var_ ? oran(v) : 0, dg = el.querySelector(".dg");
+  dg.setAttribute("class", "dg" + (var_ ? (iyi(v) ? " y" : " k") : ""));
+  dg.style.strokeDasharray = "100"; dg.style.strokeDashoffset = String(+(100 - f * 100).toFixed(1));
+  el.querySelector(".ig").style.transform = `rotate(${Math.round(f * 180)}deg)`;
+  el.setAttribute("class", var_ ? "ibre" : "ibre pasif");
+}
+function korSeri(gun, pencere = 10) {  // kollar arası ortalama korelasyonun kayan serisi (gerçek günlük kol K/Z)
+  const o = [];
+  for (let i = pencere - 1; i < (gun || []).length; i++) {
+    const w = gun.slice(i - pencere + 1, i + 1), ks = [];
+    for (let a = 0; a < 4; a++) for (let b = a + 1; b < 4; b++) { const c = kor(w.map(g => (g.kol_kz || {})[KOLLAR[a]] || 0), w.map(g => (g.kol_kz || {})[KOLLAR[b]] || 0)); if (isFinite(c)) ks.push(c); }
+    if (ks.length) o.push(Math.max(-1, Math.min(1, ort(ks))));
+  }
+  return o;
+}
+function korCiz(m) {
+  const sv = $("kDalga"), seri = korSeri(D ? D.gunler : []).slice(-30), ar = $("kAralik"), v = m && !isNaN(m.kor) ? m.kor : null;
+  if (seri.length < 2) { sv.setAttribute("class", "dalga-iz pasif"); sv.innerHTML = '<polyline points="0,10 90,10"/>'; }
+  else { sv.setAttribute("class", "dalga-iz"); sv.innerHTML = `<line x1="0" x2="90" y1="${(10 - KOR_ESIK * 9).toFixed(1)}" y2="${(10 - KOR_ESIK * 9).toFixed(1)}" class="es"/><polyline points="${seri.map((x, i) => (i / (seri.length - 1) * 90).toFixed(1) + "," + (10 - x * 9).toFixed(1)).join(" ")}"/>`; }
+  ar.className = "aralik" + (v === null ? " pasif" : v < KOR_ESIK ? " y" : " k");
+  ar.style.setProperty("--v", v === null ? 0 : Math.max(0, Math.min(1, v))); ar.style.setProperty("--e", KOR_ESIK);
+}
+function kaymaBarCiz(m) {
+  const b = $("kBar"), v = m && !isNaN(m.kayma) ? m.kayma : null, ust = 0.003;
+  b.className = "kbar" + (v === null ? " pasif" : v <= KAYMA_ESIK ? " y" : " k");
+  b.style.setProperty("--v", v === null ? .5 : Math.max(0, Math.min(1, v / ust))); b.style.setProperty("--e", KAYMA_ESIK / ust);
 }
 function metrikCiz(m) {
   $("gunEtiket").textContent = `${m ? m.gun : 0}. gün`;
@@ -516,6 +601,7 @@ function metrikCiz(m) {
   ibreCiz("gDD", m ? m.dd : null, 0, -0.3, DD_ESIK, v => v > DD_ESIK);
   ibreCiz("gKor", m && !isNaN(m.kor) ? m.kor : null, 0, 1, KOR_ESIK, v => v < KOR_ESIK);
   ibreCiz("gKayma", m && !isNaN(m.kayma) ? m.kayma : null, 0, 0.003, KAYMA_ESIK, v => v <= KAYMA_ESIK);
+  korCiz(m); kaymaBarCiz(m);
   const sp = $("spark");
   if (m && m.egri.length > 1) {
     const a = [1, ...m.egri], mn = Math.min(...a), mx = Math.max(...a), w = 110, h = 30;
@@ -551,7 +637,7 @@ function yorungeCiz(m) {
   const kayma = m && !isNaN(m.kayma) ? m.kayma : null, kr = m && !isNaN(m.kor) ? m.kor : null;
   const hareket = !matchMedia("(prefers-reduced-motion: reduce)").matches;
   let s = `<svg viewBox="-90 0 780 420" role="img" aria-label="Karar ağı: 4 kol, kilitler, sensörler ve günün liderleri">
-  <defs><radialGradient id="cg" cx="50%" cy="40%"><stop offset="0" stop-color="#1f2937"/><stop offset="1" stop-color="#0b1220"/></radialGradient><radialGradient id="lky" cx="35%" cy="30%"><stop offset="0" stop-color="#d1fae5"/><stop offset=".45" stop-color="#10b981"/><stop offset="1" stop-color="#064e3b"/></radialGradient><radialGradient id="lkk" cx="35%" cy="30%"><stop offset="0" stop-color="#ffe4e6"/><stop offset=".45" stop-color="#ef4444"/><stop offset="1" stop-color="#7f1d1d"/></radialGradient></defs>
+  <defs><radialGradient id="cg" cx="50%" cy="40%"><stop offset="0" stop-color="#1f2937"/><stop offset="1" stop-color="#0b1220"/></radialGradient><radialGradient id="hy"><stop offset=".55" stop-color="#10b981" stop-opacity=".45"/><stop offset="1" stop-color="#10b981" stop-opacity="0"/></radialGradient><radialGradient id="hk"><stop offset=".55" stop-color="#ef4444" stop-opacity=".45"/><stop offset="1" stop-color="#ef4444" stop-opacity="0"/></radialGradient><radialGradient id="lky" cx="35%" cy="30%"><stop offset="0" stop-color="#d1fae5"/><stop offset=".45" stop-color="#10b981"/><stop offset="1" stop-color="#064e3b"/></radialGradient><radialGradient id="lkk" cx="35%" cy="30%"><stop offset="0" stop-color="#ffe4e6"/><stop offset=".45" stop-color="#ef4444"/><stop offset="1" stop-color="#7f1d1d"/></radialGradient></defs>
   <g fill="none" style="stroke:var(--halka)"><circle cx="${cx}" cy="${cy}" r="70"/><circle cx="${cx}" cy="${cy}" r="128" stroke-dasharray="3 5"/><circle cx="${cx}" cy="${cy}" r="196"/></g>
   <g class="tarama"><path d="M${cx} ${cy}L${cx} ${cy - 196}A196 196 0 0 1 ${cx + 138.6} ${cy - 138.6}Z" fill="#10b981" fill-opacity=".10"/><line x1="${cx}" y1="${cy}" x2="${cx + 138.6}" y2="${cy - 138.6}" stroke="#10b981" stroke-opacity=".6" stroke-width="1.5"/></g>
   <g class="don" style="fill:var(--halka2)"><circle cx="${cx}" cy="${cy - 128}" r="2.5"/><circle cx="${cx + 128}" cy="${cy}" r="2.5"/><circle cx="${cx}" cy="${cy + 128}" r="2.5"/><circle cx="${cx - 128}" cy="${cy}" r="2.5"/></g><g id="orbLider"></g>`;
@@ -598,6 +684,7 @@ function yorungeCiz(m) {
   }
   const pv = son ? son.portfoy_kz : null, pc = pv === null ? "#10b981" : renk(pv);
   if (hareket) s += `<circle cx="${cx}" cy="${cy}" r="56" fill="none" stroke="${pc}" stroke-width="1.2"><animate attributeName="r" values="56;104" dur="3.2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".55;0" dur="3.2s" repeatCount="indefinite"/></circle>`;
+  s += `<g class="cekirdek-halka"><circle cx="${cx}" cy="${cy}" r="88" class="h3"/><circle cx="${cx}" cy="${cy}" r="76" class="h2"/><circle cx="${cx}" cy="${cy}" r="66" class="h1"/></g>`;
   s += `<circle cx="${cx}" cy="${cy}" r="52" fill="${pc}" class="nabiz" opacity=".25"/>
   <circle cx="${cx}" cy="${cy}" r="56" fill="none" stroke="${pc}" stroke-opacity=".35" stroke-width="6"/>
   <circle cx="${cx}" cy="${cy}" r="50" fill="url(#cg)"/>
@@ -857,7 +944,7 @@ function orbLiderCiz(zorla) {  // orbital ağda günün liderleri: solda kazand�
     const ex = cx + (sol ? -57 : 57), ey = cy + (py - cy) * .22, d = `M${px + (sol ? 25 : -25)} ${py}Q${((px + ex) / 2).toFixed(0)} ${py} ${ex} ${ey.toFixed(0)}`;
     return `<path class="akim ${t}" d="${d}" stroke="${c}"/>` +
       (hareket ? [0, 1].map(j => `<circle r="2.4" fill="${c}"><animateMotion dur="2.8s" begin="${(-j * 1.4).toFixed(1)}s" repeatCount="indefinite" path="${d}"/></circle>`).join("") : "") +
-      `<g class="lider-kure ${t}" data-coin="${esc(x.c)}" role="button" tabindex="0" aria-label="${esc(x.c)} röntgeni"><circle cx="${px}" cy="${py}" r="24" fill="url(#lk${t})"/><circle cx="${px}" cy="${py}" r="24" class="dis"/>
+      `<g class="lider-kure ${t}" data-coin="${esc(x.c)}" role="button" tabindex="0" aria-label="${esc(x.c)} röntgeni"><circle cx="${px}" cy="${py}" r="36" fill="url(#h${t})" class="hale"/><circle cx="${px}" cy="${py}" r="24" fill="url(#lk${t})"/><circle cx="${px}" cy="${py}" r="24" class="dis"/>
       <text x="${px}" y="${py + 4}" text-anchor="middle" class="lk-ad">${esc(x.c)}</text><text x="${px}" y="${py + 41}" text-anchor="middle" class="lk-yz" data-yz>${fmtPct(x.poz, 1)}</text></g>`;
   };
   g.innerHTML = kaz.map((x, i) => ciz(x, i, kaz.length, true)).join("") + kay.map((x, i) => ciz(x, i, kay.length, false)).join("");
@@ -1382,6 +1469,7 @@ function agSec(m) {
   agMod = m === "baloncuk" ? "baloncuk" : "orbital";
   document.querySelectorAll(".ag-sekme button").forEach(b => b.setAttribute("aria-selected", b.dataset.ag === agMod));
   $("yorungeKap").hidden = agMod !== "orbital"; $("baloncuk").hidden = agMod !== "baloncuk";
+  const gor = agMod === "orbital" ? $("yorungeKap") : $("baloncuk"); gor.classList.remove("gir"); void gor.offsetWidth; gor.classList.add("gir");
   try { localStorage.setItem("agMod", agMod); } catch (e) {}
   if (agMod === "baloncuk") balBaslat();
 }
@@ -1398,31 +1486,50 @@ $("oynat").addEventListener("click", () => agSec("orbital"), true);
   try { if (localStorage.getItem("agMod") === "baloncuk") agSec("baloncuk"); } catch (e) {}
 })();
 
-// ---------- 2) Gün içi EKG ----------
-const EKG_ARALIK = 15000, gunUTC = t => new Date(t).toISOString().slice(0, 10);
+// ---------- 2) Gün içi EKG: son 3 dakikanın gerçek canlı K/Z'si, soldan sağa akar ----------
+const EKG_ARALIK = 1000, EKG_PENCERE = 180, gunUTC = t => new Date(t).toISOString().slice(0, 10);
 function ekgEkle(d, t, k) {
   if (d.length && gunUTC(d[d.length - 1].t) !== gunUTC(t)) d = [];
   if (d.length && t - d[d.length - 1].t < EKG_ARALIK) return d;
-  return [...d, {t, k}].slice(-2000);
+  return [...d, {t, k}].slice(-EKG_PENCERE);
 }
-const ekgOku = () => { try { const d = JSON.parse(sessionStorage.getItem("ekg") || "[]"); return Array.isArray(d) ? d.filter(x => gunUTC(x.t) === gunUTC(Date.now())) : []; } catch (e) { return []; } };
-let ekgSon = 0;
+let ekgVeri = (() => { try { const d = JSON.parse(sessionStorage.getItem("ekg2") || "[]"); return Array.isArray(d) ? d.filter(x => Date.now() - x.t < EKG_PENCERE * 1000) : []; } catch (e) { return []; } })();
+let ekgYazildi = 0, ekgKare = 0;
 function ekgKaydet() {
-  if (canliKz == null || Date.now() - ekgSon < EKG_ARALIK) return;
-  ekgSon = Date.now();
-  try { sessionStorage.setItem("ekg", JSON.stringify(ekgEkle(ekgOku(), Date.now(), canliKz))); } catch (e) {}
-  ekgCiz();
+  if (canliKz == null) return;
+  const n = ekgEkle(ekgVeri, Date.now(), canliKz); if (n === ekgVeri) return;
+  ekgVeri = n;
+  if (Date.now() - ekgYazildi > 5000) { ekgYazildi = Date.now(); try { sessionStorage.setItem("ekg2", JSON.stringify(ekgVeri)); } catch (e) {} }
 }
-function ekgCiz() {
-  const svg = $("ekg"), d = ekgOku();
-  if (d.length < 2) { svg.removeAttribute("hidden"); svg.setAttribute("class", "ekg pasif"); svg.innerHTML = `<line x1="2" x2="148" y1="18" y2="18" class="sifir"/>`; return; }
-  const W = 150, H = 36, ks = d.map(x => x.k), lo = Math.min(0, ...ks), hi = Math.max(0, ...ks), ay = hi - lo || 1e-6, t0 = d[0].t, at = d[d.length - 1].t - t0 || 1;
-  const X = x => (2 + (x.t - t0) / at * (W - 6)).toFixed(1), Y = k => (2 + (hi - k) / ay * (H - 4)).toFixed(1);
-  const son = d[d.length - 1], cls = son.k >= 0 ? "y" : "k";
-  svg.removeAttribute("hidden"); svg.setAttribute("class", "ekg " + cls);
-  svg.innerHTML = `<line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" class="sifir"/><polyline points="${d.map(x => X(x) + "," + Y(x.k)).join(" ")}"/><circle cx="${X(son)}" cy="${Y(son.k)}" r="3"/>`;
-  svg.setAttribute("aria-label", `Bugün canlı K/Z çizgisi, ${d.length} nokta, son ${fmtPct(son.k)}`);
+const ekgNokta = () => ekgVeri.length;
+function ekgCiz(t = performance.now()) {
+  const cv = $("ekg"), w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const c = cv.getContext("2d"), R = renk(), simdi = Date.now(), hareket = !azHareket();
+  c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
+  const d = ekgVeri.filter(x => simdi - x.t < EKG_PENCERE * 1000 + 2000);
+  if (d.length < 2) {  // veri yok: sönük düz iz + yavaş tarama ışığı (rakam yok)
+    cv.className = "ekg pasif";
+    c.strokeStyle = rgba(R.g, .45); c.lineWidth = 1.2; c.beginPath(); c.moveTo(2, h / 2); c.lineTo(w - 2, h / 2); c.stroke();
+    if (hareket) { const x = (t / 3200 % 1) * w, g = c.createRadialGradient(x, h / 2, 0, x, h / 2, 14); g.addColorStop(0, rgba("#2dd4bf", .45)); g.addColorStop(1, "rgba(45,212,191,0)"); c.fillStyle = g; c.fillRect(x - 14, 0, 28, h); }
+    return;
+  }
+  const son = d[d.length - 1], ana = son.k >= 0 ? R.y : R.k;
+  cv.className = "ekg " + (son.k >= 0 ? "y" : "k");
+  const ks = d.map(x => x.k), lo = Math.min(...ks), hi = Math.max(...ks), pay = Math.max((hi - lo) * .2, 2e-5), L = lo - pay, H = hi + pay;
+  const span = Math.max(30000, Math.min(EKG_PENCERE * 1000, simdi - d[0].t));  // biriken veriye göre pencere: çizgi baştan genişliği doldurur
+  const X = tt => w - 6 - (simdi - tt) / span * (w - 10), Y = k => h - 4 - (k - L) / (H - L) * (h - 8);
+  if (L < 0 && H > 0) { c.strokeStyle = rgba(R.g, .35); c.setLineDash([2, 3]); c.lineWidth = 1; c.beginPath(); c.moveTo(0, Y(0)); c.lineTo(w, Y(0)); c.stroke(); c.setLineDash([]); }
+  c.save(); c.beginPath(); d.forEach((x, i) => i ? c.lineTo(X(x.t), Y(x.k)) : c.moveTo(X(x.t), Y(x.k))); c.lineTo(X(simdi), Y(son.k));
+  c.strokeStyle = ana; c.lineWidth = 1.8; c.lineJoin = "round"; c.shadowColor = ana; c.shadowBlur = R.koyu ? 9 : 3; c.stroke(); c.restore();
+  const nb = hareket ? .5 + .5 * Math.sin(t / 240) : 1;
+  c.save(); c.fillStyle = ana; c.shadowColor = ana; c.shadowBlur = 6 + 10 * nb; c.globalAlpha = .55 + .45 * nb; c.beginPath(); c.arc(X(simdi), Y(son.k), 3.2, 0, Math.PI * 2); c.fill(); c.restore();
+  cv.setAttribute("aria-label", `Gün içi canlı K/Z nabzı: son ${fmtPct(son.k)}`);
 }
+function ekgDongu(t) { requestAnimationFrame(ekgDongu); if (document.hidden || t - ekgKare < 80) return; ekgKare = t; ekgCiz(t); }
+requestAnimationFrame(ekgDongu);
+setInterval(ekgKaydet, 1000);
 
 // ---------- 3) Telemetri + tasfiye şeridi ----------
 const TIK = {s: new Array(60).fill(-1), n: new Array(60).fill(0)};
@@ -1454,24 +1561,27 @@ function liqBaglan() {
   };
 }
 function liqCiz(yeni) {
-  const el = $("tasfiye");
+  const el = $("tasfiye"), once = liqListe.length;
   liqListe = liqListe.filter(x => Date.now() - x.t < 30 * 60000);
-  if (!liqWs || !liqListe.length) { el.hidden = true; return; }
+  if (!liqWs || !liqListe.length) { el.hidden = true; el.innerHTML = ""; return; }
   el.hidden = false;
-  el.innerHTML = liqListe.map(x => `<span class="${x.yon === "long" ? "k" : "y"}">⚡ <b>${esc(x.c)}</b> <b class="sayi">${usdKisa(x.usd)}</b> ${x.yon === "long" ? "LONG" : "SHORT"} LİKİDASYON</span>`).join(" · ");
-  if (yeni && !azHareket()) { el.classList.remove("gir"); void el.offsetWidth; el.classList.add("gir"); }
+  if (!yeni && once === liqListe.length && el.firstChild) return;  // akışı her saniye baştan başlatma
+  const ic = liqListe.map(x => `<span class="${x.yon === "long" ? "k" : "y"}">⚡ <b>${esc(x.c)}</b> <b class="sayi">${usdKisa(x.usd)}</b> ${x.yon === "long" ? "LONG" : "SHORT"} LİKİDASYON</span>`).join(" · ") + " · ";
+  el.innerHTML = `<div class="kayan${azHareket() ? " dur" : ""}" style="--sure:${Math.max(14, liqListe.length * 9)}s">${ic}${azHareket() ? "" : ic}</div>`;
 }
 function telemetriCiz() {
   if (document.hidden) return;
   const el = $("tWs"), c = wsCanli();
   el.className = "t-ws" + (c ? " aktif" : "");
+  const a = $("arenaCanli");
+  if (canliKz == null) a.hidden = true; else { a.hidden = false; a.className = "arena-canli " + (canliKz >= 0 ? "y" : "k"); a.innerHTML = `<i></i>Bugün canlı <b class="sayi">${fmtPct(canliKz)}</b>`; }
   el.innerHTML = c ? `<i></i>WS AKTİF · <b class="sayi">${wsAkis}</b> AKIŞ · <b class="sayi">${tikDk()}</b> TİK/DK` : `<i></i>WS BEKLİYOR · dakikalık veri`;
   liqCiz(false);
 }
 setInterval(telemetriCiz, 1000);
 
 // ---------- 4) Canlı eşik bildirimi (çan; varsayılan kapalı) ----------
-const ESIK_POZ = 0.10, ESIK_PF = 0.02;
+const ESIK_POZ = 0.10; let ESIK_PF = 0.02;
 const yuzdeSoz = x => "yüzde " + Math.abs(x * 100).toLocaleString("tr-TR", {minimumFractionDigits: 1, maximumFractionDigits: 1});
 function esikOlaylari(n, getiri, pfKz, tarih) {
   const o = [];
@@ -1484,9 +1594,10 @@ function esikOlaylari(n, getiri, pfKz, tarih) {
   if (pfKz != null && pfKz <= -ESIK_PF) o.push({anahtar: `pf-:${tarih}`, metin: `Portföy bugün ${yuzdeSoz(pfKz)} zararda`});
   return o;
 }
-let canAcik = false, canCtx = null;
-try { canAcik = localStorage.getItem("canBildirim") === "1"; } catch (e) {}
-function canCiz() { const b = $("can"); b.setAttribute("aria-pressed", String(canAcik)); b.classList.toggle("acik", canAcik); b.title = canAcik ? "Canlı bildirim açık (dokun: kapat)" : "Canlı bildirim kapalı (dokun: aç)"; }
+let canAcik = false, canSeviye = 0, canCtx = null;
+try { canSeviye = Math.max(0, Math.min(2, Number(localStorage.getItem("canBildirim")) || 0)); } catch (e) {}
+canAcik = canSeviye > 0; if (canAcik) ESIK_PF = canSeviye / 100;
+function canCiz() { const b = $("can"); b.setAttribute("aria-pressed", String(canAcik)); b.classList.toggle("acik", canAcik); b.dataset.sev = canAcik ? "±" + canSeviye : ""; b.title = canAcik ? `Canlı bildirim açık: portföy ±%${canSeviye}, pozisyon +%10 (dokun: ${canSeviye === 1 ? "±%2" : "kapat"})` : "Canlı bildirim kapalı (dokun: ±%1)"; }
 function cinla() {
   try {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
@@ -1509,10 +1620,35 @@ function esikKontrol() {
   jarvisKonus("Canlı bildirim: " + yeni.map(o => o.metin).join(". ") + ".");
 }
 $("can").addEventListener("click", () => {
-  canAcik = !canAcik; try { localStorage.setItem("canBildirim", canAcik ? "1" : "0"); } catch (e) {}
+  canSeviye = (canSeviye + 1) % 3; canAcik = canSeviye > 0; if (canAcik) ESIK_PF = canSeviye / 100;
+  try { localStorage.setItem("canBildirim", String(canSeviye)); } catch (e) {}
   canCiz(); if (canAcik) { sesKilidiAc(); cinla(); esikKontrol(); }
 });
 canCiz();
+
+// ---------- Jarvis ses çıkışı → küre (Web Audio AnalyserNode). iOS'ta MediaElementSource sesi kesebildiği için kapalı. ----------
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+let cikis = null, cikisRaf = null;
+function cikisBagla() {
+  if (cikis !== null || IOS) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext; const ctx = new AC();
+    const kaynak = ctx.createMediaElementSource(oynatici), an = ctx.createAnalyser(); an.fftSize = 512;
+    kaynak.connect(an); an.connect(ctx.destination); cikis = {ctx, an, buf: new Uint8Array(an.fftSize)};
+  } catch (e) { cikis = false; }
+}
+function cikisDongu() {
+  if (!cikis || oynatici.paused) { cikisRaf = null; return; }
+  cikis.an.getByteTimeDomainData(cikis.buf); let m = 0; for (const v of cikis.buf) m = Math.max(m, Math.abs(v - 128));
+  sesSeviye(Math.min(1, m / 70).toFixed(2)); cikisRaf = requestAnimationFrame(cikisDongu);
+}
+oynatici.addEventListener("playing", () => {
+  if (oynatici.src === SESSIZ || !cikis) return;
+  if (cikis.ctx.state !== "running") cikis.ctx.resume();
+  $("kure").classList.add("senkron"); if (!cikisRaf) cikisRaf = requestAnimationFrame(cikisDongu);
+});
+for (const o of ["pause", "ended", "error", "emptied"]) oynatici.addEventListener(o, () => { $("kure").classList.remove("senkron"); if (!kayit) sesSeviye(0); });
+for (const id of ["jarvis", "jarvisMik", "kure"]) $(id).addEventListener("click", cikisBagla, true);
 </script>
 </body>
 </html>
