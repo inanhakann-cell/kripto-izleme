@@ -247,7 +247,7 @@ header{position:sticky;top:0;z-index:5;background:var(--ust);backdrop-filter:blu
 </main>
 
 <div class="jk" id="jarvisKutu" hidden role="dialog" aria-label="Jarvis">
-  <div class="bas"><b>Jarvis <span>· salt okunur, karar vermez</span></b><button class="kapat" id="jarvisKapat" aria-label="Kapat">×</button></div>
+  <div class="bas"><b>Jarvis <span>· salt okunur · <span id="jarvisSesTur">ses: —</span></span></b><button class="kapat" id="jarvisKapat" aria-label="Kapat">×</button></div>
   <div class="cip">
     <button data-soru="bugün canlı kâr zarar">Bugün K/Z</button><button data-soru="en çok kazandıran ve kaybettiren">Liderler</button>
     <button data-soru="kilit açık mı">Kilitler</button><button data-soru="emir akışı kolu">Emir Akışı</button>
@@ -886,7 +886,7 @@ function jarvisSes() {
   const puan = v => /natural|neural|online|premium|enhanced|geliştirilmiş/i.test(v.name) ? 3 : /google/i.test(v.name) ? 2 : v.localService ? 1 : 0;
   return t.sort((a, b) => puan(b) - puan(a))[0] || null;
 }
-function jarvisKonus(metin) {
+function cihazSesi(metin) {
   if (!("speechSynthesis" in window)) return;
   try {
     speechSynthesis.cancel();
@@ -895,11 +895,33 @@ function jarvisKonus(metin) {
     speechSynthesis.speak(u);
   } catch (e) {}
 }
-if ("speechSynthesis" in window) try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); } catch (e) {}
+// Gemini sesi: Render'daki bot seslendirir (anahtar orada); olmazsa cihaz sesi (Yelda vb.)
+const JARVIS_SES_URL = "https://borsa-asistan-bot.onrender.com/jarvis/ses";
+const SESSIZ = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
+const oynatici = new Audio(); let oynaticiUrl = null, sesSira = 0;
+function sesKilidiAc() { try { if (!oynatici.src) { oynatici.src = SESSIZ; const p = oynatici.play(); if (p) p.catch(() => {}); } } catch (e) {} }
+async function jarvisKonus(metin) {
+  const sira = ++sesSira, etiket = t => { $("jarvisSesTur").textContent = "ses: " + t; };
+  try { speechSynthesis.cancel(); } catch (e) {}
+  try { oynatici.pause(); } catch (e) {}
+  try {
+    const kes = new AbortController(), zaman = setTimeout(() => kes.abort(), 20000);
+    const r = await fetch(JARVIS_SES_URL, {method: "POST", headers: {"Content-Type": "text/plain"}, body: metin, signal: kes.signal});
+    clearTimeout(zaman);
+    if (!r.ok) throw new Error(r.status);
+    const blob = await r.blob(); if (sira !== sesSira) return;
+    if (oynaticiUrl) URL.revokeObjectURL(oynaticiUrl);
+    oynaticiUrl = URL.createObjectURL(blob); oynatici.src = oynaticiUrl;
+    await oynatici.play(); etiket("Gemini");
+  } catch (e) {
+    if (sira !== sesSira) return;
+    etiket("cihaz"); cihazSesi(metin);
+  }
+}
 async function jarvisCalis(soru) {
   if (!soru || !soru.trim()) return;
   $("jarvisGir").value = soru; const c = $("jarvisCevap"); c.textContent = "…";
-  const cevap = await jarvisSor(soru); c.textContent = cevap; jarvisKonus(cevap);
+  const cevap = await jarvisSor(soru); c.textContent = cevap; if (cevap.length > 20) $("jarvisSesTur").textContent = "ses: hazırlanıyor…"; jarvisKonus(cevap);
 }
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let dinleyici = null;
@@ -915,8 +937,9 @@ function jarvisDinle() {
     isaret(true); d.start();
   } catch (e) { dinleyici = null; }
 }
-$("jarvis").addEventListener("click", () => { const k = $("jarvisKutu"); if (k.hidden) { k.hidden = false; jarvisDinle(); } else $("jarvisGir").focus(); });
-$("jarvisKapat").addEventListener("click", () => { $("jarvisKutu").hidden = true; if (dinleyici) try { dinleyici.abort(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} });
+$("jarvisKutu").addEventListener("pointerdown", sesKilidiAc, true);
+$("jarvis").addEventListener("click", () => { sesKilidiAc(); const k = $("jarvisKutu"); if (k.hidden) { k.hidden = false; jarvisDinle(); } else $("jarvisGir").focus(); });
+$("jarvisKapat").addEventListener("click", () => { $("jarvisKutu").hidden = true; if (dinleyici) try { dinleyici.abort(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} try { oynatici.pause(); } catch (e) {} sesSira++; });
 $("jarvisMik").addEventListener("click", jarvisDinle);
 $("jarvisForm").addEventListener("submit", e => { e.preventDefault(); jarvisCalis($("jarvisGir").value); });
 $("jarvisKutu").addEventListener("click", e => { const b = e.target.closest("[data-soru]"); if (b) jarvisCalis(b.dataset.soru); });
