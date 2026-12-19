@@ -1,0 +1,69 @@
+# Kripto İzleme — Kokpit Paneli
+
+Canlı adres: https://inanhakann-cell.github.io/kripto-izleme/
+Masaüstü (Windows): https://github.com/inanhakann-cell/kripto-izleme/releases/latest/download/KriptoIzleme.zip
+
+## Temel kurallar
+- **Yalnız okuma:** Panel ve Jarvis emir vermez, kural değiştirmez. Sesle verilen emirler reddedilir.
+- **Sahte veri yok:** Veri yokken bileşenler "0. gün" pasif durumunda sakin nefes alır. Gerçek veri gelince yumuşakça kalibre olur.
+- **Hafif yapı:** Ağır kütüphane yok; yalnız Canvas, SVG ve CSS kullanılır. Grafikler Lightweight Charts ile çizilir.
+  - Animasyonlar `requestAnimationFrame` ile döner, sekme gizlenince durur.
+  - `prefers-reduced-motion` açıkken animasyonlar kapanır.
+- **Tema:** Koyu tema obsidyen cam görünümünde, neon camgöbeği/zümrüt kenarlı. Açık tema sade.
+
+## Veri kaynakları
+| Kaynak | Kullanım |
+|---|---|
+| `durum.json` | VPS'in her gece gönderdiği sanal portföy durumu |
+| Binance spot WS (`data-stream.binance.vision`, miniTicker) | Canlı fiyat, liderler, EKG |
+| Binance futures WS (`fstream.binance.com/ws/!forceOrder@arr`) | Likidasyon şeridi |
+| Render `/jarvis` ve `/jarvis/ses` | Jarvis sohbeti ve sesi (Gemini) |
+
+## Katmanlar
+1. **Arena:**
+   - Sol üstte "Bugün canlı" rozeti; neon sekmeler ("Orbital Ağ / Baloncuklar").
+   - Radar saat yönünde döner; PORTFÖY çekirdeğinin halkaları nefes alır.
+   - 4 kol ve 2 kilit gösterilir: BTC Trend, Fonlama Karşıtı, Emir Akışı, Ters Hafıza; Hasar Kilidi ve Stabil Kilit.
+   - Kazanan ve kaybeden lider küreleri süzülür, aralarında parçacıklı Bezier akımlar akar.
+   - Bir küreye tıklayınca Coin Röntgen açılır.
+   - Baloncuk görünümüne yumuşak geçiş yapılır.
+2. **EKG ve zil:**
+   - Başlıkta, bugünkü canlı K/Z'yi gösteren EKG soldan sağa akar; ucunda yanıp sönen bir nokta var. Pencere 30 sn ile 3 dk arasında kendini ayarlar; veriler `sessionStorage` içinde tutulur.
+   - Zil (varsayılan kapalı) üç kademelidir: kapalı → ±1 → ±2 (portföy %).
+   - Zil ayrıca tek coinde %10'u aşan pozisyonları bildirir, her olay için günde bir kez.
+3. **Mini göstergeler:**
+   - Sharpe: ibre ve yeşil kıvılcım çizgisi.
+   - Max düşüş: yay.
+   - Korelasyon: gerçek günlerden 10 günlük kayan ortalama dalga izi ve aralık çubuğu.
+   - Kayma: ortadan yanan çubuk.
+4. **Jarvis plazma küresi:**
+   - İki yanda 16'şar simetrik ekolayzer çubuğu.
+   - Durum yazıları: `Jarvis hazır` / `Jarvis dinliyor...` / `Jarvis konuşuyor...`.
+   - Masaüstünde mikrofon ve hoparlör sesi Web Audio ile gerçek zamanlı senkronlanır.
+   - iOS'ta hoparlör senkronu yerine CSS ritmi kullanılır, çünkü MediaElementSource orada sesi kısabilir.
+   - Mobilde küre küçülür.
+5. **Alt şerit:**
+   - Solda WS durumu, akış sayısı ve dakikadaki tik sayısı.
+   - Sağdan sola kayan ≥ 25.000 $ likidasyonlar (örnek: `⚡ BTC $142K LONG LİKİDASYON`). Yalnız U30, BTC ve ETH gösterilir; 30 dakikadan eski olanlar düşer.
+
+## Doğrulama
+- Playwright testleri: `kokpit_test` 68 kontrol; `rontgen`, `jarvis`, `kayit` ve `terazi` regresyon takımları. Hepsi geçti.
+- Ekran kontrolleri: 1366×768, 1920×1080, 390×844 (mobil) ve açık tema. Taşma ya da sayfa hatası yok.
+- Performans (ekran kartsız test makinesi):
+
+  | Görünüm | Kare hızı | İşlemci yükü |
+  |---|---|---|
+  | Orbital | 60 fps | ~%18–21 |
+  | Baloncuk | 60 fps | ~%30 |
+
+  Kart `backdrop-filter` ve hareketli SVG filtreleri bu yüzden kaldırıldı.
+
+## Masaüstü uygulaması (`masaustu/`)
+- C# WinForms + WebView2 (.NET Framework 4.8).
+- Tepsi simgesi, Alt+J kısayolu, mikrofon izni (yalnız panel adresi), tek kopya çalışır.
+- Açılışta ve Yenile'de önbelleği atlar (`?t=`). Tepside 3 saatten uzun kaldıysa sayfayı yeniden yükler.
+- Eski görünüm kalırsa: **Ctrl+F5**.
+- `masaustu/**` değişince GitHub Actions test eder, derler ve yeni sürüm (release) çıkarır.
+
+## Bekleyenler
+- 9 Ocak 2027 hatırlatıcısı: `durum.json` gün sayısına bak; düşüş grafiği ve 4×4 korelasyon ısı haritası için onay al.
