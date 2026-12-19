@@ -57,6 +57,13 @@ Kokpitin altında, salt okunur. Üstte son 03:05 kararının kayan şeridi var: 
   `kopma_24s_dk`, `max_kopma_dk`. Yeşil: aktif + 0 dk; sarı: kopma > 0, gecikmeli ya da ölçüm > 26 saat; kırmızı: durdu ya da kopma > 30 dk.
   Ölçüm gecelik (03:05 TR); anlık alarm Telegram bekçisinden gelir. IP/anahtar yok.
 
+## Brüt / net teşhisi ve sağlık
+- `gunler[].ayrisim` ve `ayrisim_toplam` (salt okunur): `brut_getiri` (fiyat), `kayma_ve_maliyet` (modelde düşülen işlem maliyeti),
+  `fonlama_etkisi` (fonlama verisi yoksa `null`), `net_getiri` (= o günün `portfoy_kz`). Toplam basit toplamdır; ayrışımı olmayan eski günler atlanır.
+- "Günlük karar akışı" kartının üstünde tek satır: `Brüt … · Maliyet/kayma … · Fonlama … → Net …`. Veri yoksa uydurmaz, bekleme metni gösterir.
+- `kaydedici.disk_yuzde`: yalnız sayı. Rozet ≥ %85 sarı, ≥ %92 kırmızı; yüzde rozet detayında (üzerine gelince). Telegram bekçisi ≥ %85'te uyarır (15 dk'da bir kontrol, 6 saatte bir tekrar).
+- Üst rozet: son koşu 26 saatten eskiyse sarı `GECİKMELİ`, ~48 saatten eskiyse kırmızı `GECİKMELİ`.
+
 ## Doğrulama
 - Playwright testleri: `kokpit_test` 68 kontrol; `rontgen`, `jarvis`, `kayit` ve `terazi` regresyon takımları. Hepsi geçti.
 - Ekran kontrolleri: 1366×768, 1920×1080, 390×844 (mobil) ve açık tema. Taşma ya da sayfa hatası yok.

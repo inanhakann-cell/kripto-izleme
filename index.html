@@ -39,6 +39,10 @@
 .kay{font-weight:500}.kay .nokta{width:7px;height:7px}
 .rozet.uyar{border-color:#fcd34d;background:var(--amber-a);color:var(--amber-k)}.rozet.uyar .nokta{background:var(--amber);box-shadow:none}
 .rozet.yok .nokta{background:var(--gri);box-shadow:none}
+.ayrisim{margin:0 20px 10px;padding:8px 12px;border:1px solid rgba(56,189,248,.14);border-radius:10px;background:rgba(2,7,11,.35);font-size:12.5px;color:var(--soluk);display:flex;flex-direction:column;gap:3px}
+.ayrisim b{color:var(--yazi);font-weight:600}.ayrisim .nw{white-space:nowrap}.ayrisim b.y{color:var(--yesil)}.ayrisim b.k{color:var(--kirmizi)}.ayrisim .net{font-weight:700}
+.ayrisim .ab{font-size:11px;letter-spacing:.04em;text-transform:uppercase;opacity:.75}
+:root[data-theme=light] .ayrisim{background:rgba(255,255,255,.6)}
 .rozet.kotu{border-color:#fda4af;background:rgba(244,63,94,.12);color:#e11d48}.rozet.kotu .nokta{background:#f43f5e;box-shadow:0 0 8px #f43f5e}
 :root[data-theme=dark] .rozet.kotu{border-color:#881337;color:#fda4af}
 *{box-sizing:border-box}
@@ -52,6 +56,8 @@ header{position:sticky;top:0;z-index:5;background:var(--ust);backdrop-filter:blu
 .rozet{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--cizgi);border-radius:999px;padding:4px 11px;font-size:12px;font-weight:600;background:var(--yuzey);white-space:nowrap}
 .nokta{width:8px;height:8px;border-radius:50%;background:var(--yesil);box-shadow:0 0 0 3px var(--yesil-a)}
 .rozet.bayat{border-color:#fcd34d;background:var(--amber-a);color:var(--amber-k)}.rozet.bayat .nokta{background:var(--amber);box-shadow:0 0 0 3px #fef3c7}
+.rozet.bayat.gec-kotu{border-color:#fda4af;background:rgba(244,63,94,.12);color:#e11d48}.rozet.bayat.gec-kotu .nokta{background:#f43f5e;box-shadow:0 0 8px #f43f5e}
+:root[data-theme=dark] .rozet.bayat.gec-kotu{border-color:#881337;color:#fda4af}
 .rozet.kilit{border-color:#d1d5db;background:var(--gri-a)}.rozet.kilit .nokta{background:var(--koyu);box-shadow:none}
 .bakiye{margin-left:auto;text-align:right}
 .bakiye small{color:var(--soluk);font-size:12px;display:flex;gap:8px;justify-content:flex-end;align-items:center}
@@ -555,6 +561,7 @@ body{padding-bottom:26px}.jk{bottom:38px}
 
     <div class="kart">
       <div class="kb"><h2 style="text-transform:none;letter-spacing:0;font-size:15px">Günlük karar akışı<span class="alt">Her gün 03:05 TR'de karar, K/Z ertesi gün</span></h2><span class="rozet"><span class="nokta"></span>Canlı</span></div>
+      <div class="ayrisim" id="ayrisim" title="03:05 resmi kapanışının bileşenleri: fiyat getirisi (brüt), modeldeki işlem maliyeti, fonlama. Gün içi canlı K/Z yalnız fiyattır; fark buradan görünür."></div>
       <div class="gunluk"><table class="tablo"><thead><tr><th>Tarih</th><th>Karar</th><th>K/Z</th></tr></thead><tbody id="gunlukGovde"></tbody></table></div>
       <button class="tum" id="tumBtn" hidden></button>
     </div>
@@ -581,7 +588,7 @@ const DEPO = "inanhakann-cell/kripto-izleme";
 const KOLLAR = ["trend", "fk", "akis", "th"];
 const KOL_AD = {trend: "BTC Trend", fk: "Fonlama Karşıtı", akis: "Emir Akışı", th: "Ters Hafıza"};
 // Ön kayıt (2026-12-19, SABİT): Aşama 1 = 42 gün; izleme alarmları: düşüş −%18, kayma ≤ %0,15, korelasyon < 0,35.
-const ASAMA1_GUN = 42, ASAMA1_KOSU = 40, KOPMA_ESIK = 30, KALP_ESIK_DK = 120, KAYMA_ESIK = 0.0015, DD_ESIK = -0.18, KOR_ESIK = 0.35, BAYAT_SAAT = 26;
+const ASAMA1_GUN = 42, ASAMA1_KOSU = 40, KOPMA_ESIK = 30, KALP_ESIK_DK = 120, KAYMA_ESIK = 0.0015, DD_ESIK = -0.18, KOR_ESIK = 0.35, BAYAT_SAAT = 26, DISK_UYAR = 85, DISK_KOTU = 92;
 const SPOT = "https://data-api.binance.vision/api/v3/klines";
 const VADELI = "https://fapi.binance.com/fapi/v1/klines";
 
@@ -672,14 +679,15 @@ function ust(m) {
 function bayatMi() { return !sonKosu || (Date.now() - sonKosu.getTime()) / 36e5 > BAYAT_SAAT; }
 function durumHesap() {
   const n = net(D.agirlik);
-  if (bayatMi()) return {s: "bayat", yazi: "VERİ BAYAT", alt: `Son koşu ${BAYAT_SAAT} saatten eski — sunucuyu kontrol et`};
+  if (bayatMi()) { const sa = sonKosu ? Math.floor((Date.now() - sonKosu.getTime()) / 36e5) : null, kotu = sa === null || sa > 2 * BAYAT_SAAT - 4;
+    return {s: "bayat", kotu, yazi: "GECİKMELİ", alt: `Son koşu ${sa === null ? "bilinmiyor" : sa + " saat önce"} (${BAYAT_SAAT} saatten eski) — sunucuyu kontrol et`}; }
   if (D.stabil && D.stabil.acik) return {s: "kilit", yazi: "KİLİT", alt: "Stabil para kilidi açık · tüm pozisyonlar nakit"};
   if (!Object.keys(n).length) return {s: "notr", yazi: "NÖTR", alt: "Tüm kollar nakitte"};
   return {s: "", yazi: "AKTİF", alt: `${Object.keys(n).length} coinde sanal pozisyon · ${D.gunler.length ? "izleniyor" : "ilk K/Z yarın"}`};
 }
 function rozetler() {
   const d = durumHesap();
-  const r = $("ustRozet"); r.className = "rozet " + d.s;
+  const r = $("ustRozet"); r.className = "rozet " + d.s + (d.kotu ? " gec-kotu" : "");
   const saat = sonKosu ? sonKosu.toLocaleTimeString("tr-TR", {hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul"}) : "—";
   $("ustRozetYazi").textContent = `${saat} TR · ${d.yazi}`;
   $("durumKutu").className = "durum " + d.s; $("durumYazi").textContent = d.yazi; $("durumAlt").textContent = d.alt;
@@ -689,19 +697,20 @@ function kaydediciDurum(k, simdi = Date.now()) {  // VPS gece özeti → rozet d
   const gec = k.kalp_gecikme_dk, oz = k.ozet || {};
   const durum = k.durum || (gec == null ? "yok" : gec <= 5 ? "aktif" : gec <= KALP_ESIK_DK ? "gecikmeli" : "durdu");
   const kopma = k.kopma_24s_dk != null ? Number(k.kopma_24s_dk) : oz.kopma_dk != null ? Number(oz.kopma_dk) : null;
-  const eski = (simdi - Date.parse(k.olcum)) / 36e5 > BAYAT_SAAT;
+  const eski = (simdi - Date.parse(k.olcum)) / 36e5 > BAYAT_SAAT, disk = k.disk_yuzde != null ? Number(k.disk_yuzde) : null;
   const kz = kopma === null ? "kopma —" : `${fmtNum(kopma, kopma % 1 ? 1 : 0)} dk kopma`;
   const ad = {aktif: "AKTİF", gecikmeli: "GECİKMELİ", durdu: "DURDU", yok: "VERİ YOK"}[durum] || durum.toUpperCase();
-  let st = durum === "durdu" || durum === "yok" || (kopma !== null && kopma > KOPMA_ESIK) ? "kotu"
-    : durum === "gecikmeli" || eski || (kopma !== null && kopma > 0) ? "uyar" : "iyi";
-  return {s: st, kopma, yazi: `Kaydedici: ${ad} · ${kz}${eski ? " · ölçüm eski" : ""}`};
+  let st = durum === "durdu" || durum === "yok" || (kopma !== null && kopma > KOPMA_ESIK) || (disk !== null && disk >= DISK_KOTU) ? "kotu"
+    : durum === "gecikmeli" || eski || (kopma !== null && kopma > 0) || (disk !== null && disk >= DISK_UYAR) ? "uyar" : "iyi";
+  const dy = disk !== null && disk >= DISK_UYAR ? ` · disk %${fmtNum(disk, 0)}` : "";
+  return {s: st, kopma, disk, yazi: `Kaydedici: ${ad} · ${kz}${dy}${eski ? " · ölçüm eski" : ""}`};
 }
 function kaydediciCiz() {
   const k = D.kaydedici, r = $("kayRozet"), d = kaydediciDurum(k);
   r.className = "rozet kay " + (d.s === "iyi" ? "" : d.s); $("kayYazi").textContent = d.yazi;
   if (d.s === "yok") { r.title = "Sunucu güncellenince gelir"; return; }
   const z = x => x ? new Date(x).toLocaleString("tr-TR", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul"}) : "—";
-  r.title = `VPS gece ölçümü ${z(k.olcum)} · son veri ${z(k.son_veri_utc || k.kalp)} · son 24 saat kopma ${k.kopma_24s_dk ?? "—"} dk, en uzun ${k.max_kopma_dk ?? "—"} dk. Anlık kopma alarmı Telegram bekçisinden gelir.`;
+  r.title = `VPS gece ölçümü ${z(k.olcum)} · son veri ${z(k.son_veri_utc || k.kalp)} · son 24 saat kopma ${k.kopma_24s_dk ?? "—"} dk, en uzun ${k.max_kopma_dk ?? "—"} dk · disk ${d.disk === null ? "—" : "%" + fmtNum(d.disk, 1)} dolu. Anlık kopma alarmı Telegram bekçisinden gelir.`;
 }
 function ibreCiz(id, v, min, max, esik, iyi) {  // yarım daire mini ibre; veri yoksa dinlenme konumunda sönük, gelince yumuşak kalibre
   const el = $(id), oran = x => Math.max(0, Math.min(1, (x - min) / (max - min)));
@@ -863,6 +872,19 @@ function pozGecmisi() {
   const bugun = D.son_tarih ? new Date(Date.parse(D.son_tarih + "T00:00:00Z") + 864e5).toISOString().slice(0, 10) : null;
   if (bugun) g.push({tarih: bugun, poz: net(D.agirlik), yeni: true});
   return g;
+}
+function ayrisimMetni(a) {  // 03:05 kapanışı: brüt → maliyet/kayma → fonlama → net (null = ölçülmedi, uydurulmaz)
+  if (!a) return null;
+  const f = x => x == null ? "—" : fmtPct(x);
+  return `Brüt ${f(a.brut_getiri)} · Maliyet/kayma ${f(a.kayma_ve_maliyet)} · Fonlama ${f(a.fonlama_etkisi)} → Net ${f(a.net_getiri)}`;
+}
+function ayrisimCiz() {
+  const el = $("ayrisim"); if (!el || !D) return;
+  const son = [...(D.gunler || [])].reverse().find(g => g.ayrisim), t = D.ayrisim_toplam;
+  if (!son) { el.innerHTML = `<span class="ab">Brüt / net teşhisi</span><span>İlk 03:05 kapanışından sonra gelir (maliyet ve fonlama ayrımı).</span>`; return; }
+  const r = x => x == null ? "" : x >= 0 ? "y" : "k", nw = h => h.replace(/([+−]?%[\d.,]+)/g, '<span class="nw">$1</span>');
+  el.innerHTML = `<span class="ab">03:05 kapanışı · ${esc(trTarih(son.tarih))}</span><span>${nw(esc(ayrisimMetni(son.ayrisim))).replace(/(Net <span class="nw">[^<]+<\/span>|Net —)$/, `<b class="net sayi ${r(son.ayrisim.net_getiri)}">$1</b>`)}</span>` +
+    (t ? `<span class="ab">Toplam (${t.gun} gün)</span><span>${nw(esc(ayrisimMetni(t))).replace(/(Net <span class="nw">[^<]+<\/span>|Net —)$/, `<b class="net sayi ${r(t.net_getiri)}">$1</b>`)}</span>` : "");
 }
 function gunlukCiz() {
   const ps = pozGecmisi(), kz = Object.fromEntries(D.gunler.map(g => [g.tarih, g]));
@@ -1288,7 +1310,7 @@ function islemCanli() {
 
 function hepsi() {
   const m = metrikler(D.gunler);
-  ust(m); rozetler(); kaydediciCiz(); metrikCiz(m); karneCiz(m); yorungeCiz(m); sonrakiCiz(); gunlukCiz(); ciplerCiz(); islemCiz();
+  ust(m); rozetler(); kaydediciCiz(); metrikCiz(m); karneCiz(m); yorungeCiz(m); sonrakiCiz(); gunlukCiz(); ayrisimCiz(); ciplerCiz(); islemCiz();
 }
 async function yukle(ilk) {
   try {
