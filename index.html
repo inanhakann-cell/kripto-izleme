@@ -824,55 +824,78 @@ function jarvisNiyet(t) {
   if (/sunucu|kaydedici|saglik|bayat|calisiyor|bot/.test(t)) return ["saglik"];
   return ["yardim"];
 }
-const kzYaz = x => { const m = metrikler(D.gunler), taban = baslangic * (1 + (m ? m.getiri : 0)); return `${(x >= 0 ? "+" : "−") + fmtUsd(Math.abs(taban * x))} (${fmtPct(x)})`; };
+const yuzde = x => "yüzde " + Math.abs(x * 100).toLocaleString("tr-TR", {maximumFractionDigits: Math.abs(x) < 0.001 ? 2 : Math.abs(x) < 0.1 ? 2 : 1});
+const dolar = x => { x = Math.abs(x); return x < 1 ? `${Math.round(x * 100)} sent` : x < 1000 ? `${x.toLocaleString("tr-TR", {maximumFractionDigits: 2})} dolar` : `${Math.round(x).toLocaleString("tr-TR")} dolar`; };
+const COIN_TAM = {BTC: "Bitcoin", ETH: "Ethereum", SOL: "Solana", DOGE: "Dogecoin", XRP: "Ripple", ZEC: "Zcash", ADA: "Cardano", TRX: "Tron", LINK: "Chainlink", AVAX: "Avalanche", LTC: "Litecoin", DOT: "Polkadot"};
+const coinAd = c => COIN_TAM[c] || c;
+const liste = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " ve " + a[a.length - 1];
+const karZarar = x => x >= 0 ? "kârda" : "zararda";
 async function jarvisSor(soru) {
-  if (!D) return "Veri henüz yüklenmedi, biraz sonra tekrar sor.";
+  if (!D) return "Veriler daha yükleniyor, birkaç saniye sonra tekrar sorar mısın?";
   const [niyet, arg] = jarvisNiyet(sade(soru)), n = net(D.agirlik), son = D.gunler[D.gunler.length - 1];
+  const m = metrikler(D.gunler), top = m ? m.getiri : 0;
   if (niyet === "kz") {
-    const m = metrikler(D.gunler);
-    const bugun = canliKz === null ? "Bugün canlı K/Z henüz hesaplanamadı." : `Bugün canlı ${kzYaz(canliKz)}.`;
-    return `${bugun} Toplam getiri ${fmtPct(m ? m.getiri : 0)}, portföy ${fmtUsd(baslangic * (1 + (m ? m.getiri : 0)))}.`;
+    const genel = `Başlangıçtan bu yana toplamda ${yuzde(top)} ${karZarar(top)}yız; portföy şu an yaklaşık ${dolar(baslangic * (1 + top))}.`;
+    if (canliKz === null) return `Bugünün canlı rakamını henüz hesaplayamadım. ${genel}`;
+    return `Bugün şu ana kadar ${dolar(baslangic * (1 + top) * canliKz)} ${karZarar(canliKz)}yız, yani ${yuzde(canliKz)}. ${genel}`;
   }
   if (niyet === "lider") {
     const s = Object.keys(n).map(c => ({c, r: getiriOf(c)})).filter(x => x.r !== null).map(x => ({...x, katki: n[x.c] * x.r, poz: Math.sign(n[x.c]) * x.r})).sort((a, b) => b.katki - a.katki);
-    const kaz = s.filter(x => x.katki > 0).slice(0, 3), kay = s.filter(x => x.katki < 0).slice(-3).reverse(), y = x => `${x.c} ${fmtPct(x.poz)}`;
-    if (!s.length) return "Canlı fiyat yok ya da pozisyon yok; liderler hesaplanamadı.";
-    return `En çok kazandıran: ${kaz.map(y).join(", ") || "yok"}. En çok kaybettiren: ${kay.map(y).join(", ") || "yok"}.`;
+    if (!s.length) return "Şu an canlı fiyat ya da açık pozisyon olmadığı için liderleri çıkaramıyorum.";
+    const kaz = s.filter(x => x.katki > 0).slice(0, 3), kay = s.filter(x => x.katki < 0).slice(-3).reverse();
+    const a = kaz.length ? `Bugün bize en çok kazandıranlar ${liste(kaz.map(x => coinAd(x.c)))}; en büyük katkıyı ${coinAd(kaz[0].c)} yapıyor, pozisyon ${yuzde(kaz[0].poz)} lehimize.` : "Bugün henüz kazandıran bir pozisyonumuz yok.";
+    const b = kay.length ? ` Kaybettiren tarafta ${liste(kay.map(x => coinAd(x.c)))} var; en çok ${coinAd(kay[0].c)} üzüyor, ${yuzde(kay[0].poz)} aleyhimize.` : " Kaybettiren pozisyon yok, güzel bir gün.";
+    return a + b;
   }
   if (niyet === "kilit") {
     const hasar = son && son.kilit ? (son.kilit.hasar || []) : [], stabil = !!(D.stabil && D.stabil.acik);
-    return `Hasar kilidi: ${hasar.length ? hasar.join(", ") + " son kararda kilitlendi" : "kilitli coin yok"}. Stabil para kilidi ${stabil ? "AÇIK, tüm pozisyonlar nakitte" : "kapalı"}.`;
+    if (stabil) return "Dikkat: stabil para kilidi açık. Piyasada risk gördüğü için bütün pozisyonlar nakitte bekliyor.";
+    return (hasar.length ? `Hasar kilidi devrede; son kararda ${liste(hasar.map(coinAd))} kilitlendi, o coine dokunulmuyor.` : "Hasar kilidinde kilitli coin yok.")
+      + " Stabil para kilidi ise kapalı, yani piyasa genelinde alarm yok.";
   }
   if (niyet === "kol") {
     const w = (D.agirlik || {})[arg] || {}, cs = Object.keys(w), dun = son ? son.kol_kz[arg] : null;
-    const dunY = dun != null ? ` Dünkü K/Z ${fmtPct(dun)}.` : "";
-    if (!cs.length) return `${KOL_AD[arg]} kolu bugün nakitte.${dunY}`;
+    const dunY = dun != null ? ` Dün ${yuzde(dun)} ${dun >= 0 ? "kazandırmıştı" : "kaybettirmişti"}.` : "";
+    if (!cs.length) return `${KOL_AD[arg]} kolu bugün pozisyon almadı, nakitte bekliyor.${dunY}`;
     let kz = 0, var_ = false; for (const c of cs) { const r = getiriOf(c); if (r !== null) { kz += w[c] * r; var_ = true; } }
-    const L = cs.filter(c => w[c] > 0).length, S = cs.length - L, b = [...cs].sort((a, c) => Math.abs(w[c]) - Math.abs(w[a]))[0];
-    return `${KOL_AD[arg]}: ${cs.length} coinde pozisyon, ${L} long, ${S} short; en büyüğü ${b} ${w[b] > 0 ? "long" : "short"}. Bugün canlı ${var_ ? fmtPct(kz) : "hesaplanamadı"}.${dunY}`;
+    const L = cs.filter(c => w[c] > 0).length, S = cs.length - L, b = [...cs].sort((x, y) => Math.abs(w[y]) - Math.abs(w[x]))[0];
+    return `${KOL_AD[arg]} kolu şu an ${cs.length} coinde pozisyonda: ${L} long, ${S} short. En büyük pozisyonu ${coinAd(b)}, ${w[b] > 0 ? "long" : "short"} yönde. ${var_ ? `Bugün ${yuzde(kz)} ${karZarar(kz)}.` : "Bugünkü durumunu henüz hesaplayamadım."}${dunY}`;
   }
   if (niyet === "coin") {
     let f = FIYAT[arg]; if (!f) { f = await gunMumu(arg); if (f) FIYAT[arg] = {...f, ws: false}; }
-    const poz = n[arg] ? ` Portföyde ${n[arg] > 0 ? "long" : "short"}, ağırlık %${fmtNum(Math.abs(n[arg]) * 100, 1)}.` : " Portföyde pozisyon yok.";
-    if (!f) return `${arg} fiyatı alınamadı.${poz}`;
-    return `${arg} ${fmtUsd(f.son, f.son < 1 ? 5 : 2)}, bugün ${fmtPct(f.son / f.acilis - 1)}.${poz}`;
+    const poz = n[arg] ? ` Portföyde ${n[arg] > 0 ? "long" : "short"} tarafındayız, ağırlığı ${yuzde(n[arg])}.` : " Portföyde bu coinde pozisyonumuz yok.";
+    if (!f) return `${coinAd(arg)} fiyatına şu an ulaşamadım.${poz}`;
+    const d = f.son / f.acilis - 1;
+    return `${coinAd(arg)} şu an ${f.son < 1 ? f.son.toLocaleString("tr-TR", {maximumSignificantDigits: 4}) + " dolar" : dolar(f.son)}; bugün ${yuzde(d)} ${d >= 0 ? "yukarıda" : "aşağıda"}.${poz}`;
   }
   if (niyet === "gun") {
-    const m = metrikler(D.gunler), g = m ? m.gun : 0;
-    return `Aşama 1: ${Math.min(g, ASAMA1_GUN)}/${ASAMA1_GUN}. gün. Başarılı koşu ${m ? m.kosu : 0}/${g}, max düşüş ${m ? fmtPct(m.dd, 1) : "—"}.`;
+    const g = m ? m.gun : 0, kalan = Math.max(0, ASAMA1_GUN - g);
+    return `Aşama 1'in ${g}. günündeyiz${kalan ? `, ${kalan} gün kaldı` : ", süre doldu"}. ${m && m.kosu === g ? `Şimdiye kadarki ${g} koşunun hepsi başarılı` : `${g} koşunun ${m ? m.kosu : 0} tanesi başarılı`}; en büyük düşüşümüz ${yuzde(m ? m.dd : 0)}.`;
   }
-  if (niyet === "saglik") { const d = durumHesap(); return `Durum ${d.yazi}: ${d.alt}. ${$("kayYazi").textContent}.`; }
-  return "Şunları sorabilirsin: bugün kâr zarar, en çok kazandıranlar, kilitler, bir kol (emir akışı, fonlama, ters hafıza, trend), bir coinin fiyatı, kaçıncı gün, sunucu durumu.";
+  if (niyet === "saglik") {
+    const d = durumHesap(), k = D.kaydedici || {}, iyi = !$("kayRozet").classList.contains("uyar") && !$("kayRozet").classList.contains("yok");
+    const saat = k.kalp ? new Date(k.kalp).toLocaleTimeString("tr-TR", {hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul"}) : null;
+    const kay = iyi ? `Kaydedici de sağlıklı${saat ? `, son yazım saati ${saat}` : ""}.` : "Kaydedici ise kontrol istiyor, bir bakmakta fayda var.";
+    if (d.s === "bayat") return `Dikkat, veri bayat görünüyor: son koşu ${BAYAT_SAAT} saatten eski. Sunucuyu kontrol etmen gerekebilir. ${kay}`;
+    return `Her şey yolunda görünüyor. Sistem ${d.s === "kilit" ? "kilitte, nakitte bekliyor" : d.s === "notr" ? "tüm kollarda nakitte" : `aktif, ${Object.keys(net(D.agirlik)).length} coinde sanal pozisyon var`}. ${kay}`;
+  }
+  return "Bunu henüz bilmiyorum. Bana bugünkü kâr zararı, en çok kazandıranları, kilitleri, bir kolu ya da bir coinin fiyatını sorabilirsin.";
+}
+function jarvisSes() {
+  const t = speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith("tr"));
+  const puan = v => /natural|neural|online|premium|enhanced|geliştirilmiş/i.test(v.name) ? 3 : /google/i.test(v.name) ? 2 : v.localService ? 1 : 0;
+  return t.sort((a, b) => puan(b) - puan(a))[0] || null;
 }
 function jarvisKonus(metin) {
   if (!("speechSynthesis" in window)) return;
   try {
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(metin.replace(/−/g, "eksi ").replace(/\+/g, "artı ").replace(/\$/g, "").replace(/%/g, "yüzde ").replace(/K\/Z/g, "kâr zarar"));
-    u.lang = "tr-TR"; const ses = speechSynthesis.getVoices().find(v => v.lang && v.lang.startsWith("tr")); if (ses) u.voice = ses;
+    const u = new SpeechSynthesisUtterance(metin);
+    u.lang = "tr-TR"; u.rate = 1.05; u.pitch = 1; const ses = jarvisSes(); if (ses) u.voice = ses;
     speechSynthesis.speak(u);
   } catch (e) {}
 }
+if ("speechSynthesis" in window) try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); } catch (e) {}
 async function jarvisCalis(soru) {
   if (!soru || !soru.trim()) return;
   $("jarvisGir").value = soru; const c = $("jarvisCevap"); c.textContent = "…";
