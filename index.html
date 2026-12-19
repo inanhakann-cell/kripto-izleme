@@ -56,6 +56,7 @@ header{position:sticky;top:0;z-index:5;background:var(--ust);backdrop-filter:blu
 .bakiye select{font:inherit;font-size:12px;border:1px solid var(--cizgi);border-radius:8px;padding:1px 4px;background:var(--yuzey);color:var(--yazi)}
 .bakiye .deger{display:flex;align-items:center;gap:10px;justify-content:flex-end}
 .bakiye .deger b{font-size:28px;letter-spacing:-.02em}
+.canli{margin-top:2px}.canli b{font-weight:700}
 .yuzde{border-radius:8px;padding:2px 8px;font-size:13px;font-weight:600;background:var(--gri-a);color:var(--soluk)}
 .yuzde.art{background:var(--yesil-a);color:var(--yesil-k)}.yuzde.eks{background:var(--kirmizi-a);color:var(--kirmizi-k)}
 .izgara{display:grid;gap:18px;margin-top:20px;grid-template-columns:minmax(240px,1fr) minmax(380px,2fr) minmax(260px,1fr)}
@@ -141,6 +142,7 @@ header{position:sticky;top:0;z-index:5;background:var(--ust);backdrop-filter:blu
         <select id="baslangic" aria-label="Başlangıç bakiyesi"><option value="1000">$1.000 ile</option><option value="10000">$10.000 ile</option></select>
       </small>
       <div class="deger"><b class="sayi" id="bakiye">—</b><span class="yuzde sayi" id="getiri">—</span></div>
+      <small class="canli" id="canli" title="Bugünkü pozisyonlar × canlı fiyat (UTC gün açılışına göre). Yaklaşık: fonlama ve maliyet hariç.">Bugün canlı: hesaplanıyor…</small>
     </div>
     <button class="tema" id="tema" aria-label="Açık/koyu tema"></button>
   </div>
@@ -435,7 +437,7 @@ function gunlukCiz() {
     const g = kz[p.tarih];
     for (const c of (g && g.kilit && g.kilit.hasar) || []) rozet.push(`<span class="cift"><span class="b K">KİLİT</span><span class="coin">${esc(c)}</span></span>`);
     if (!rozet.length) rozet.push(`<span style="color:var(--soluk)">Değişiklik yok · ${Object.keys(p.poz).length} pozisyon sürüyor</span>`);
-    const kzh = g ? `<span class="sayi ${g.portfoy_kz >= 0 ? "y" : "k"}">${(deger[p.tarih] >= 0 ? "+" : "−") + fmtUsd(Math.abs(deger[p.tarih]))}<br><small>${fmtPct(g.portfoy_kz)}</small></span>` : `<span style="color:var(--soluk)">yarın</span>`;
+    const kzh = g ? `<span class="sayi ${g.portfoy_kz >= 0 ? "y" : "k"}">${(deger[p.tarih] >= 0 ? "+" : "−") + fmtUsd(Math.abs(deger[p.tarih]))}<br><small>${fmtPct(g.portfoy_kz)}</small></span>` : (p.yeni && canliKz !== null ? `<span class="sayi ${canliKz >= 0 ? "y" : "k"}">${fmtPct(canliKz)}<br><small style="color:var(--soluk)">canlı ≈</small></span>` : `<span style="color:var(--soluk)">yarın</span>`);
     satirlar.push(`<tr><td class="sayi">${trTarih(p.tarih)}${p.yeni ? "<br><small style='color:var(--soluk)'>03:05 karar</small>" : ""}</td><td>${rozet.join("")}</td><td>${kzh}</td></tr>`);
   }
   const SINIR = 12;
@@ -528,6 +530,37 @@ async function kiyasCiz() {
 }
 const grafikCiz = () => sekme === "mum" ? mumCiz() : kiyasCiz();
 
+// ---------- gün içi canlı K/Z (yaklaşık; karar/strateji ile ilgisi yok) ----------
+const SEMBOL = {};  // coin -> [adres, sembol] (çözülen ilk kaynak)
+let canliKz = null;
+async function gunMumu(coin) {
+  const adaylar = SEMBOL[coin] ? [SEMBOL[coin]] : [[SPOT, coin + "USDT"], [VADELI, coin + "USDT"], [VADELI, "1000" + coin + "USDT"]];
+  for (const [u, sym] of adaylar) {
+    try {
+      const r = await fetch(`${u}?symbol=${sym}&interval=1d&limit=1`); if (!r.ok) continue;
+      const k = (await r.json())[0]; if (!k) continue;
+      SEMBOL[coin] = [u, sym]; return {acilis: +k[1], son: +k[4]};
+    } catch (e) {}
+  }
+  return null;
+}
+async function canliHesap() {
+  if (!D || document.hidden) return;
+  const n = net(D.agirlik), coinler = Object.keys(n);
+  const el = $("canli");
+  if (!coinler.length) { canliKz = null; el.textContent = "Bugün canlı: pozisyon yok (nakit)"; return; }
+  const sonuc = await Promise.all(coinler.map(gunMumu));
+  let kz = 0, kapsanan = 0, toplam = 0;
+  coinler.forEach((c, i) => { toplam += Math.abs(n[c]); const m = sonuc[i]; if (m && m.acilis > 0) { kz += n[c] * (m.son / m.acilis - 1); kapsanan += Math.abs(n[c]); } });
+  if (!kapsanan) { el.textContent = "Bugün canlı: fiyat alınamadı"; return; }
+  canliKz = kz;
+  const m = metrikler(D.gunler), taban = baslangic * (1 + (m ? m.getiri : 0)), usd = taban * kz;
+  const eksik = toplam - kapsanan > 1e-6 ? ` · ${coinler.length - sonuc.filter(Boolean).length} coin fiyatsız` : "";
+  const saat = new Date().toLocaleTimeString("tr-TR", {hour: "2-digit", minute: "2-digit"});
+  el.innerHTML = `Bugün canlı: <b class="${kz >= 0 ? "y" : "k"}">${(usd >= 0 ? "+" : "−") + fmtUsd(Math.abs(usd))} (${fmtPct(kz)})</b> · ${saat}${eksik}`;
+  gunlukCiz();
+}
+
 function hepsi() {
   const m = metrikler(D.gunler);
   ust(m); rozetler(); kaydediciCiz(); metrikCiz(m); karneCiz(m); yorungeCiz(m); sonrakiCiz(); gunlukCiz(); ciplerCiz();
@@ -539,6 +572,7 @@ async function yukle(ilk) {
     $("uyari").style.display = "none";
     hepsi();
     if (ilk) grafikCiz();
+    canliHesap();
   } catch (e) {
     const u = $("uyari"); u.style.display = "block"; u.textContent = "durum.json okunamadı: " + e.message + ". Sayfayı yenile.";
     $("ustRozet").className = "rozet bayat"; $("ustRozetYazi").textContent = "VERİ YOK";
@@ -546,7 +580,7 @@ async function yukle(ilk) {
 }
 
 $("baslangic").value = String(baslangic);
-$("baslangic").addEventListener("change", e => { baslangic = Number(e.target.value); try { localStorage.setItem("baslangic", baslangic); } catch (x) {} if (D) { ust(metrikler(D.gunler)); gunlukCiz(); } });
+$("baslangic").addEventListener("change", e => { baslangic = Number(e.target.value); try { localStorage.setItem("baslangic", baslangic); } catch (x) {} if (D) { ust(metrikler(D.gunler)); gunlukCiz(); canliHesap(); } });
 document.querySelector(".sekmeler").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   sekme = b.dataset.sekme; document.querySelectorAll(".sekmeler button").forEach(x => x.setAttribute("aria-selected", x === b));
@@ -585,6 +619,7 @@ async function sonMum() {  // dakikalık: yalnız son mumu güncelle (yakınlaş
   } catch (e) {}
 }
 setInterval(sonMum, 60000);
+setInterval(canliHesap, 60000);
 yukle(true);
 </script>
 </body>
