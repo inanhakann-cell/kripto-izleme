@@ -49,6 +49,14 @@ Masaüstü (Windows): https://github.com/inanhakann-cell/kripto-izleme/releases/
 ## Açık işlemler kartı
 Kokpitin altında, salt okunur. Üstte son 03:05 kararının kayan şeridi var: açılan (▲/▼), yön değiştiren (⇄) ve kapanan (✕) pozisyonlar. Altta açık pozisyonların sabit tablosu var: yön, ağırlık, giriş günü, canlı K/Z ve katkı; satırlar katkıya göre sıralı. Bir satıra dokununca grafik ve röntgen açılır. Emir verme alanı yok: panel bilinçli olarak salt okunurdur.
 
+## Kol detayı ve kaydedici rozeti
+- Kol detay satırları tıklanabilir: grafik + "Neden bu pozisyon?" o coine döner, sayfa grafiğe kayar.
+- Başlık altında canlı "N Long (±%) · M Short (±%)" özeti (kola katkı = ağırlık × canlı getiri).
+- Sıralama: Varsayılan (ağırlık) / Etki (kola canlı katkının mutlak büyüklüğü; ≤3 sn'de bir).
+- Kaydedici rozeti durum.json `kaydedici` alanından: `durum` (aktif/gecikmeli/durdu/yok), `son_veri_utc`,
+  `kopma_24s_dk`, `max_kopma_dk`. Yeşil: aktif + 0 dk; sarı: kopma > 0, gecikmeli ya da ölçüm > 26 saat; kırmızı: durdu ya da kopma > 30 dk.
+  Ölçüm gecelik (03:05 TR); anlık alarm Telegram bekçisinden gelir. IP/anahtar yok.
+
 ## Doğrulama
 - Playwright testleri: `kokpit_test` 68 kontrol; `rontgen`, `jarvis`, `kayit` ve `terazi` regresyon takımları. Hepsi geçti.
 - Ekran kontrolleri: 1366×768, 1920×1080, 390×844 (mobil) ve açık tema. Taşma ya da sayfa hatası yok.
