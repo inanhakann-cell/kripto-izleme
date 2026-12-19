@@ -1,0 +1,44 @@
+name: Masaüstü uygulaması (KriptoIzleme.exe)
+
+on:
+  push:
+    branches: [main]
+    paths: ["masaustu/**", ".github/workflows/masaustu.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  derle:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Testler
+        run: dotnet test masaustu/testler/Testler.csproj -c Release
+      - name: Derle
+        run: dotnet build masaustu/KriptoIzleme.csproj -c Release -o cikti
+      - name: Paketle
+        shell: pwsh
+        run: |
+          Remove-Item cikti/Microsoft.Web.WebView2.Wpf.dll -ErrorAction SilentlyContinue
+          Get-ChildItem cikti/runtimes -Directory | Where-Object Name -ne 'win-x64' | Remove-Item -Recurse -Force
+          New-Item -ItemType Directory paket/KriptoIzleme | Out-Null
+          Copy-Item cikti/* paket/KriptoIzleme -Recurse
+          Compress-Archive -Path paket/KriptoIzleme -DestinationPath KriptoIzleme.zip
+          Get-Item KriptoIzleme.zip | Select-Object Name, Length
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KriptoIzleme
+          path: KriptoIzleme.zip
+      - name: Sürüm yayınla
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $etiket = "masaustu-v1.${{ github.run_number }}"
+          gh release create $etiket KriptoIzleme.zip --title "Kripto İzleme masaüstü v1.${{ github.run_number }}" --latest `
+            --notes "Windows 11 için KriptoIzleme.exe. Zip'i aç, KriptoIzleme klasöründeki KriptoIzleme.exe'yi çalıştır. Panelin canlı adresini açar; güncellemeler otomatik görünür."
