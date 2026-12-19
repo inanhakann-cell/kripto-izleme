@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kripto İzleme — Trading Desk</title>
+<meta name="description" content="4 kollu kripto sanal izleme paneli (gerçek para yok, salt okunur).">
+<meta name="theme-color" content="#f5f7f9">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikon-192.png">
+<link rel="apple-touch-icon" href="ikon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kripto Masa">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<style>
+:root{
+  --bg:#f5f7f9; --kart:#fff; --kart2:#f9fafb; --cizgi:#e6e9ee; --yazi:#0f172a; --soluk:#64748b; --cok-soluk:#94a3b8;
+  --yesil:#10b981; --yesil-a:#ecfdf5; --yesil-k:#047857; --kirmizi:#ef4444; --kirmizi-a:#fef2f2; --kirmizi-k:#b91c1c;
+  --gri:#94a3b8; --gri-a:#f1f5f9; --koyu:#111827; --amber:#f59e0b; --amber-a:#fffbeb; --amber-k:#b45309;
+  --golge:0 1px 2px rgba(15,23,42,.04),0 4px 16px rgba(15,23,42,.04); --r:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--yazi);font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.sayi{font-variant-numeric:tabular-nums}
+.kap{max-width:1440px;margin:0 auto;padding:0 16px 32px}
+header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--cizgi)}
+.ust{max-width:1440px;margin:0 auto;padding:14px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:42px;height:42px;border-radius:12px;background:var(--koyu);display:grid;place-items:center;flex:none}
+.ad b{display:block;font-size:19px;letter-spacing:-.01em}.ad span{color:var(--soluk);font-size:13px}
+.rozet{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--cizgi);border-radius:999px;padding:4px 11px;font-size:12px;font-weight:600;background:#fff;white-space:nowrap}
+.nokta{width:8px;height:8px;border-radius:50%;background:var(--yesil);box-shadow:0 0 0 3px var(--yesil-a)}
+.rozet.bayat{border-color:#fcd34d;background:var(--amber-a);color:var(--amber-k)}.rozet.bayat .nokta{background:var(--amber);box-shadow:0 0 0 3px #fef3c7}
+.rozet.kilit{border-color:#d1d5db;background:var(--gri-a)}.rozet.kilit .nokta{background:var(--koyu);box-shadow:none}
+.bakiye{margin-left:auto;text-align:right}
+.bakiye small{color:var(--soluk);font-size:12px;display:flex;gap:8px;justify-content:flex-end;align-items:center}
+.bakiye select{font:inherit;font-size:12px;border:1px solid var(--cizgi);border-radius:8px;padding:1px 4px;background:#fff;color:var(--yazi)}
+.bakiye .deger{display:flex;align-items:center;gap:10px;justify-content:flex-end}
+.bakiye .deger b{font-size:28px;letter-spacing:-.02em}
+.yuzde{border-radius:8px;padding:2px 8px;font-size:13px;font-weight:600;background:var(--gri-a);color:var(--soluk)}
+.yuzde.art{background:var(--yesil-a);color:var(--yesil-k)}.yuzde.eks{background:var(--kirmizi-a);color:var(--kirmizi-k)}
+.izgara{display:grid;gap:18px;margin-top:20px;grid-template-columns:minmax(240px,1fr) minmax(380px,2fr) minmax(260px,1fr)}
+.izgara2{display:grid;gap:18px;margin-top:18px;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr)}
+.kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:var(--r);box-shadow:var(--golge);overflow:hidden;min-width:0}
+.kb{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 20px;border-bottom:1px solid var(--cizgi);background:var(--kart2)}
+.kb h2{margin:0;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.kb .alt{color:var(--soluk);font-size:12px;font-weight:400;text-transform:none;letter-spacing:0;display:block;margin-top:2px}
+.metrik{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;padding:14px 20px;border-bottom:1px solid var(--cizgi)}
+.metrik:last-child{border-bottom:0}
+.metrik span{color:var(--soluk);font-size:13px}.metrik b{display:block;font-size:24px;letter-spacing:-.02em;margin-top:2px}
+.etiket{font-size:11px;color:var(--soluk);background:var(--gri-a);border-radius:6px;padding:2px 7px;white-space:nowrap}
+.k{color:var(--kirmizi)}.y{color:var(--yesil-k)}
+.yorunge{position:relative;padding:4px}
+.yorunge svg{display:block;width:100%;height:auto;max-height:420px}
+.dugum-ad{font-size:12px;font-weight:600;fill:var(--yazi)}
+.dugum-alt{font-size:10.5px;fill:var(--soluk)}
+.akis{stroke-dasharray:4 7;animation:ak 1.6s linear infinite}
+.akis.geri{animation-direction:reverse}
+@keyframes ak{to{stroke-dashoffset:-22}}
+.nabiz{animation:nb 2.6s ease-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes nb{0%{opacity:.55;transform:scale(1)}100%{opacity:0;transform:scale(1.9)}}
+.don{animation:dn 60s linear infinite;transform-origin:300px 210px}
+@keyframes dn{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.akis,.nabiz,.don{animation:none}}
+.durum{margin:16px 20px;border:1.5px solid #a7f3d0;background:var(--yesil-a);border-radius:12px;padding:14px 16px;display:flex;gap:12px;align-items:center}
+.durum .buyuk{font-size:20px;font-weight:700;color:var(--yesil-k);letter-spacing:.01em}
+.durum small{display:block;color:var(--soluk);font-size:12px}
+.durum.notr{border-color:#e2e8f0;background:var(--gri-a)}.durum.notr .buyuk{color:var(--soluk)}
+.durum.kilit{border-color:#d1d5db;background:#f3f4f6}.durum.kilit .buyuk{color:var(--koyu)}
+.durum.bayat{border-color:#fcd34d;background:var(--amber-a)}.durum.bayat .buyuk{color:var(--amber-k)}
+.karne{list-style:none;margin:0;padding:0 20px 8px}
+.karne li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--cizgi);font-size:13.5px}
+.karne li:last-child{border-bottom:0}
+.karne .ic{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:12px;font-weight:700;color:#fff;background:var(--gri)}
+.karne .ic.ok{background:var(--yesil)}.karne .ic.no{background:var(--kirmizi)}.karne .ic.bek{background:#cbd5e1}
+.karne .sag{margin-left:auto;font-weight:600}
+.ayak{padding:10px 20px 14px;border-top:1px solid var(--cizgi);color:var(--soluk);font-size:11.5px}
+.sekmeler,.cipler{display:flex;gap:4px;background:var(--gri-a);border-radius:10px;padding:3px;flex-wrap:wrap}
+.sekmeler button,.cipler button{font:inherit;font-size:12.5px;font-weight:600;border:0;background:none;color:var(--soluk);padding:5px 11px;border-radius:8px;cursor:pointer;min-height:30px}
+.sekmeler button[aria-selected=true],.cipler button[aria-pressed=true]{background:#fff;color:var(--yazi);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.cipler{background:none;padding:10px 20px 0;gap:6px}
+.cipler button{border:1px solid var(--cizgi);background:#fff}
+.cipler button[aria-pressed=true]{border-color:var(--yazi)}
+.fiyat{font-size:17px;font-weight:700}
+#grafik{height:360px;margin:8px 6px 6px}
+.bos{display:grid;place-items:center;text-align:center;color:var(--soluk);padding:28px 20px;font-size:13px}
+.tablo{width:100%;border-collapse:collapse}
+.tablo th{font-size:12px;color:var(--soluk);font-weight:500;text-align:left;padding:10px 20px;border-bottom:1px solid var(--cizgi)}
+.tablo td{padding:10px 20px;border-bottom:1px solid var(--cizgi);font-size:13px;vertical-align:top}
+.tablo th:last-child,.tablo td:last-child{text-align:right}
+.gunluk{max-height:420px;overflow:auto}
+.b{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;margin:0 4px 4px 0;color:#fff;letter-spacing:.02em}
+.b.L{background:var(--yesil)}.b.S{background:var(--kirmizi)}.b.F{background:var(--gri)}.b.K{background:var(--koyu)}
+.coin{font-weight:600;font-size:12.5px}
+.tum{display:block;width:100%;border:0;background:none;font:inherit;font-weight:600;padding:12px;cursor:pointer;color:var(--yazi)}
+.uyari{margin:18px 0 0;padding:12px 16px;border-radius:12px;background:var(--amber-a);border:1px solid #fde68a;color:var(--amber-k);font-size:13px;display:none}
+.not{color:var(--cok-soluk);font-size:11.5px;text-align:center;margin-top:18px}
+.not a{color:inherit}
+@media (max-width:1100px){.izgara{grid-template-columns:1fr 1fr}.izgara .orta{grid-column:1/-1;order:-1}.izgara2{grid-template-columns:1fr}}
+@media (max-width:640px){
+  .izgara{grid-template-columns:1fr}
+  .bakiye{margin-left:0;width:100%;text-align:left}.bakiye small,.bakiye .deger{justify-content:flex-start}
+  .bakiye .deger b{font-size:26px}
+  #grafik{height:300px}
+  .tablo th,.tablo td{padding:9px 14px}
+  .kb{padding:12px 16px}.metrik{padding:12px 16px}
+  .dugum-ad{font-size:18px}.dugum-alt{font-size:15px}
+  .kb{flex-wrap:wrap}
+}
+.sekmeler{flex-wrap:nowrap}.cift{white-space:nowrap;display:inline-block;margin-right:6px}
+</style>
+</head>
+<body>
+<header>
+  <div class="ust">
+    <div class="logo" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M2 12v3M22 12v3"/></svg></div>
+    <div class="ad"><b>Kripto İzleme</b><span>— Trading Desk · sanal, gerçek para yok</span></div>
+    <span class="rozet" id="ustRozet"><span class="nokta"></span><span id="ustRozetYazi">Yükleniyor…</span></span>
+    <div class="bakiye">
+      <small>Toplam portföy değeri
+        <select id="baslangic" aria-label="Başlangıç bakiyesi"><option value="1000">$1.000 ile</option><option value="10000">$10.000 ile</option></select>
+      </small>
+      <div class="deger"><b class="sayi" id="bakiye">—</b><span class="yuzde sayi" id="getiri">—</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="kap">
+  <div class="uyari" id="uyari"></div>
+
+  <section class="izgara">
+    <div class="kart">
+      <div class="kb"><h2>Performans metrikleri</h2><span class="etiket" id="gunEtiket">—</span></div>
+      <div class="metrik"><div><span>Sharpe (yıllık)</span><b class="sayi" id="mSharpe">—</b></div><svg id="spark" width="110" height="30" aria-hidden="true"></svg></div>
+      <div class="metrik"><div><span>Max düşüş</span><b class="sayi" id="mDD">—</b></div><span class="etiket">zirveden</span></div>
+      <div class="metrik"><div><span>Korelasyon</span><b class="sayi" id="mKor">—</b></div><span class="etiket">kollar arası · 60 g</span></div>
+      <div class="metrik"><div><span>00:05 kayma</span><b class="sayi" id="mKayma">—</b></div><span class="etiket">ciro ağırlıklı üst sınır</span></div>
+    </div>
+
+    <div class="kart orta">
+      <div class="kb"><h2>Orbital karar ağı<span class="alt" id="agAlt">4 kol · 2 kilit · 2 sensör</span></h2><span class="etiket" id="sonraki">—</span></div>
+      <div class="yorunge" id="yorunge"></div>
+    </div>
+
+    <div class="kart">
+      <div class="kb"><h2>Bot durumu &amp; karne<span class="alt">Ön kayıt · Aşama 1 geçiş ölçütleri</span></h2></div>
+      <div class="durum" id="durumKutu"><span class="nokta" style="width:12px;height:12px"></span><div><div class="buyuk" id="durumYazi">—</div><small id="durumAlt">—</small></div></div>
+      <ul class="karne" id="karne"></ul>
+      <div class="ayak" id="ayak">—</div>
+    </div>
+  </section>
+
+  <section class="izgara2">
+    <div class="kart">
+      <div class="kb">
+        <div><h2 id="grafikBaslik" style="text-transform:none;letter-spacing:0;font-size:15px">Karar ve fiyat grafiği</h2><span class="alt" id="grafikAlt">Binance · 1G</span></div>
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
+          <span class="fiyat sayi" id="fiyat"></span>
+          <div class="sekmeler" role="tablist">
+            <button role="tab" aria-selected="true" data-sekme="mum">Mum grafiği</button>
+            <button role="tab" aria-selected="false" data-sekme="kiyas">Portföy vs BTC</button>
+          </div>
+        </div>
+      </div>
+      <div class="cipler" id="cipler"></div>
+      <div id="grafik"></div>
+    </div>
+
+    <div class="kart">
+      <div class="kb"><h2 style="text-transform:none;letter-spacing:0;font-size:15px">Günlük karar akışı<span class="alt">Her gün 03:05 TR'de karar, K/Z ertesi gün</span></h2><span class="rozet"><span class="nokta"></span>Canlı</span></div>
+      <div class="gunluk"><table class="tablo"><thead><tr><th>Tarih</th><th>Karar</th><th>K/Z</th></tr></thead><tbody id="gunlukGovde"></tbody></table></div>
+      <button class="tum" id="tumBtn" hidden></button>
+    </div>
+  </section>
+
+  <p class="not">Salt okunur. Veri: <a href="durum.json">durum.json</a> (sunucu her gece 00:05 UTC yazar) · fiyatlar: Binance halka açık veri. Yatırım tavsiyesi değildir.</p>
+</main>
+
+<script>
+"use strict";
+const DEPO = "inanhakann-cell/kripto-izleme";
+const KOLLAR = ["trend", "fk", "akis", "th"];
+const KOL_AD = {trend: "BTC Trend", fk: "Fonlama Karşıtı", akis: "Emir Akışı", th: "Ters Hafıza"};
+// Ön kayıt (2026-12-19, SABİT): Aşama 1 = 42 gün; izleme alarmları: düşüş −%18, kayma ≤ %0,15, korelasyon < 0,35.
+const ASAMA1_GUN = 42, ASAMA1_KOSU = 40, KAYMA_ESIK = 0.0015, DD_ESIK = -0.18, KOR_ESIK = 0.35, BAYAT_SAAT = 26;
+const SPOT = "https://data-api.binance.vision/api/v3/klines";
+const VADELI = "https://fapi.binance.com/fapi/v1/klines";
+
+const $ = id => document.getElementById(id);
+const fmtUsd = (x, d = 2) => "$" + x.toLocaleString("en-US", {minimumFractionDigits: d, maximumFractionDigits: d});
+const fmtPct = (x, d = 2) => (x > 0 ? "+" : x < 0 ? "−" : "") + "%" + Math.abs(x * 100).toLocaleString("tr-TR", {minimumFractionDigits: d, maximumFractionDigits: d});
+const fmtNum = (x, d = 2) => (x < 0 ? "−" : "") + Math.abs(x).toLocaleString("tr-TR", {minimumFractionDigits: d, maximumFractionDigits: d});
+const trTarih = s => new Date(s + "T00:00:00Z").toLocaleDateString("tr-TR", {day: "numeric", month: "short", timeZone: "UTC"});
+const yon = w => w > 1e-9 ? "L" : w < -1e-9 ? "S" : "F";
+const YON_AD = {L: "LONG", S: "SHORT", F: "FLAT", K: "KİLİT"};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+
+let mumSeri = null, mumSym = null;
+let D = null, sonKosu = null, secili = "BTC", sekme = "mum", chart = null, tumu = false;
+let baslangic = 1000;
+try { baslangic = Number(localStorage.getItem("baslangic")) || 1000; } catch (e) {}
+
+// ---------- hesap (sunucudaki defter.metrikler ile aynı tanım) ----------
+function net(agirlik) {
+  const n = {};
+  for (const k of KOLLAR) for (const [s, w] of Object.entries((agirlik || {})[k] || {})) n[s] = (n[s] || 0) + w / KOLLAR.length;
+  for (const s of Object.keys(n)) if (Math.abs(n[s]) < 5e-5) delete n[s];
+  return n;
+}
+function ort(a) { return a.reduce((x, y) => x + y, 0) / a.length; }
+function std(a) { const m = ort(a); return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / (a.length - 1)); }
+function kor(a, b) {
+  const ma = ort(a), mb = ort(b); let sab = 0, sa = 0, sb = 0;
+  for (let i = 0; i < a.length; i++) { sab += (a[i] - ma) * (b[i] - mb); sa += (a[i] - ma) ** 2; sb += (b[i] - mb) ** 2; }
+  return sa > 0 && sb > 0 ? sab / Math.sqrt(sa * sb) : NaN;
+}
+function metrikler(gun) {
+  if (!gun.length) return null;
+  const p = gun.map(g => g.portfoy_kz);
+  let e = 1, tepe = 1, dd = 0; const egri = [];
+  for (const x of p) { e *= 1 + x; egri.push(e); tepe = Math.max(tepe, e); dd = Math.min(dd, e / tepe - 1); }
+  const s = p.length > 1 ? std(p) : 0;
+  const son = gun.slice(-60), ks = [];
+  if (son.length > 2) for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) {
+    const c = kor(son.map(g => g.kol_kz[KOLLAR[i]] || 0), son.map(g => g.kol_kz[KOLLAR[j]] || 0)); if (!isNaN(c)) ks.push(c);
+  }
+  let ciro = 0, top = 0;
+  for (const g of gun) { const k = g.kayma || {}; ciro += k.ciro || 0; top += (k.toplam_1k || 0) * (k.ciro || 0); }
+  return {gun: gun.length, sr: s > 0 ? ort(p) / s * Math.sqrt(365) : 0, getiri: e - 1, dd, egri,
+          kor: ks.length ? ort(ks) : NaN, kayma: ciro > 0 ? top / ciro : NaN,
+          kosu: gun.filter(g => !(g.eksik || []).includes("kacirildi")).length};
+}
+
+// ---------- veri ----------
+async function durumGetir() {
+  const r = await fetch("durum.json?t=" + Date.now(), {cache: "no-store"});
+  if (!r.ok) throw new Error("durum.json " + r.status);
+  return r.json();
+}
+async function sonKosuGetir(d) {
+  try {
+    const r = await fetch(`https://api.github.com/repos/${DEPO}/commits?path=durum.json&per_page=1`, {cache: "no-store"});
+    if (r.ok) { const j = await r.json(); if (j[0]) return new Date(j[0].commit.committer.date); }
+  } catch (e) {}
+  return d.son_tarih ? new Date(Date.parse(d.son_tarih + "T00:05:00Z") + 864e5) : null;  // yedek: koşu = son_tarih + 1 gün 00:05 UTC
+}
+async function mumlar(coin) {
+  const adaylar = [[SPOT, coin + "USDT"], [VADELI, coin + "USDT"], [VADELI, "1000" + coin + "USDT"]];
+  for (const [u, sym] of adaylar) {
+    try {
+      const r = await fetch(`${u}?symbol=${sym}&interval=1d&limit=150`);
+      if (!r.ok) continue;
+      const k = await r.json();
+      if (Array.isArray(k) && k.length) return {sym, kaynak: u === SPOT ? "Binance spot" : "Binance vadeli",
+        veri: k.map(x => ({time: Math.floor(x[0] / 1000), open: +x[1], high: +x[2], low: +x[3], close: +x[4], hacim: +x[7]}))};
+    } catch (e) {}
+  }
+  return null;
+}
+
+// ---------- çizim ----------
+function sayac(el, hedef, bicim) {
+  const bas = Number(el.dataset.v || 0), t0 = performance.now(), sure = 900;
+  el.dataset.v = hedef;
+  const adim = t => { const k = Math.min(1, (t - t0) / sure), e = 1 - (1 - k) ** 3; el.textContent = bicim(bas + (hedef - bas) * e); if (k < 1) requestAnimationFrame(adim); };
+  requestAnimationFrame(adim);
+}
+function ust(m) {
+  const g = m ? m.getiri : 0, b = baslangic * (1 + g);
+  sayac($("bakiye"), b, x => fmtUsd(x));
+  const y = $("getiri"); y.textContent = fmtPct(g); y.className = "yuzde sayi " + (g > 0 ? "art" : g < 0 ? "eks" : "");
+}
+function bayatMi() { return !sonKosu || (Date.now() - sonKosu.getTime()) / 36e5 > BAYAT_SAAT; }
+function durumHesap() {
+  const n = net(D.agirlik);
+  if (bayatMi()) return {s: "bayat", yazi: "VERİ BAYAT", alt: `Son koşu ${BAYAT_SAAT} saatten eski — sunucuyu kontrol et`};
+  if (D.stabil && D.stabil.acik) return {s: "kilit", yazi: "KİLİT", alt: "Stabil para kilidi açık · tüm pozisyonlar nakit"};
+  if (!Object.keys(n).length) return {s: "notr", yazi: "NÖTR", alt: "Tüm kollar nakitte"};
+  return {s: "", yazi: "AKTİF", alt: `${Object.keys(n).length} coinde sanal pozisyon · ${D.gunler.length ? "izleniyor" : "ilk K/Z yarın"}`};
+}
+function rozetler() {
+  const d = durumHesap();
+  const r = $("ustRozet"); r.className = "rozet " + d.s;
+  const saat = sonKosu ? sonKosu.toLocaleTimeString("tr-TR", {hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul"}) : "—";
+  $("ustRozetYazi").textContent = `${saat} TR · ${d.yazi}`;
+  $("durumKutu").className = "durum " + d.s; $("durumYazi").textContent = d.yazi; $("durumAlt").textContent = d.alt;
+}
+function metrikCiz(m) {
+  $("gunEtiket").textContent = `${m ? m.gun : 0}. gün`;
+  $("mSharpe").textContent = m && m.gun > 1 ? fmtNum(m.sr) : "—";
+  const dd = $("mDD"); dd.textContent = m ? fmtPct(m.dd, 1) : "—"; dd.className = "sayi " + (m && m.dd < 0 ? "k" : "");
+  $("mKor").textContent = m && !isNaN(m.kor) ? fmtNum(m.kor) : "—";
+  $("mKayma").textContent = m && !isNaN(m.kayma) ? "%" + fmtNum(m.kayma * 100) : "—";
+  const sp = $("spark");
+  if (m && m.egri.length > 1) {
+    const a = [1, ...m.egri], mn = Math.min(...a), mx = Math.max(...a), w = 110, h = 30;
+    const pts = a.map((v, i) => `${(i / (a.length - 1) * w).toFixed(1)},${(h - 3 - (mx > mn ? (v - mn) / (mx - mn) : .5) * (h - 6)).toFixed(1)}`).join(" ");
+    sp.innerHTML = `<polyline points="${pts}" fill="none" stroke="${m.getiri >= 0 ? "#10b981" : "#ef4444"}" stroke-width="1.8" stroke-linejoin="round"/>`;
+  } else sp.innerHTML = "";
+}
+function karneCiz(m) {
+  const g = m ? m.gun : 0;
+  const satir = (durum, ad, sag) => `<li><span class="ic ${durum}">${durum === "ok" ? "✓" : durum === "no" ? "!" : "·"}</span>${ad}<span class="sag sayi">${sag}</span></li>`;
+  const kayma = m && !isNaN(m.kayma) ? m.kayma : null, kr = m && !isNaN(m.kor) ? m.kor : null;
+  const kosuEksik = g - (m ? m.kosu : 0);
+  $("karne").innerHTML = [
+    satir(g >= ASAMA1_GUN ? "ok" : "bek", "Gün (Aşama 1)", `${Math.min(g, ASAMA1_GUN)}/${ASAMA1_GUN}`),
+    satir(!m ? "bek" : kosuEksik <= ASAMA1_GUN - ASAMA1_KOSU ? "ok" : "no", `Başarılı koşu ≥ ${ASAMA1_KOSU}/${ASAMA1_GUN}`, m ? `${m.kosu}/${g}` : "—"),
+    satir(kayma === null ? "bek" : kayma <= KAYMA_ESIK ? "ok" : "no", "00:05 kayma ≤ %0,15", kayma === null ? "—" : "%" + fmtNum(kayma * 100)),
+    satir(!m ? "bek" : m.dd > DD_ESIK ? "ok" : "no", "Max düşüş > −%18", m ? fmtPct(m.dd, 1) : "—"),
+    satir(kr === null ? "bek" : kr < KOR_ESIK ? "ok" : "no", "Kollar arası korelasyon < 0,35", kr === null ? "—" : fmtNum(kr)),
+  ].join("");
+  $("ayak").textContent = `Başlangıç ${D.baslangic ? trTarih(D.baslangic) : "—"} · kod ${D.kod_surumu || "—"} · U30: ${(D.u30 || []).length} coin`;
+}
+function yorungeCiz(m) {
+  const son = D.gunler[D.gunler.length - 1];
+  const cx = 300, cy = 210;
+  const renk = v => v > 1e-9 ? "#10b981" : v < -1e-9 ? "#ef4444" : "#94a3b8";
+  const nn = D.agirlik || {};
+  const kollar = [
+    {k: "trend", x: 210, y: 100}, {k: "fk", x: 390, y: 100}, {k: "th", x: 210, y: 320}, {k: "akis", x: 390, y: 320}];
+  const hasar = son && son.kilit ? (son.kilit.hasar || []) : [];
+  const stabil = !!(D.stabil && D.stabil.acik);
+  const kayma = m && !isNaN(m.kayma) ? m.kayma : null, kr = m && !isNaN(m.kor) ? m.kor : null;
+  let s = `<svg viewBox="0 0 600 420" role="img" aria-label="Karar ağı: 4 kol, kilitler ve sensörler">
+  <defs><radialGradient id="cg" cx="50%" cy="40%"><stop offset="0" stop-color="#1f2937"/><stop offset="1" stop-color="#0b1220"/></radialGradient></defs>
+  <g fill="none" stroke="#e5e7eb"><circle cx="${cx}" cy="${cy}" r="70"/><circle cx="${cx}" cy="${cy}" r="128" stroke-dasharray="3 5"/><circle cx="${cx}" cy="${cy}" r="196"/></g>
+  <g class="don" fill="#cbd5e1"><circle cx="${cx}" cy="${cy - 128}" r="2.5"/><circle cx="${cx + 128}" cy="${cy}" r="2.5"/><circle cx="${cx}" cy="${cy + 128}" r="2.5"/><circle cx="${cx - 128}" cy="${cy}" r="2.5"/></g>`;
+  // kilitler ve sensörler (dış yörünge)
+  const dis = [
+    {x: 92, y: 160, ad: "Hasar Kilidi", alt: hasar.length ? `${hasar.length} coin kilitli` : "kapalı", aktif: hasar.length > 0, tip: "kilit"},
+    {x: 508, y: 160, ad: "Stabil Kilit", alt: stabil ? "AÇIK · nakit" : "kapalı", aktif: stabil, tip: "kilit"},
+    {x: 112, y: 268, ad: "Kayma", alt: kayma === null ? "ölçüm yok" : "%" + fmtNum(kayma * 100), aktif: kayma !== null && kayma > KAYMA_ESIK, tip: "sensor", ok: kayma !== null && kayma <= KAYMA_ESIK},
+    {x: 488, y: 268, ad: "Korelasyon", alt: kr === null ? "ölçüm yok" : fmtNum(kr), aktif: kr !== null && kr >= KOR_ESIK, tip: "sensor", ok: kr !== null && kr < KOR_ESIK},
+  ];
+  for (const d of dis) {
+    const c = d.aktif ? (d.tip === "kilit" ? "#111827" : "#ef4444") : d.ok ? "#10b981" : "#cbd5e1";
+    s += `<line x1="${cx}" y1="${cy}" x2="${d.x}" y2="${d.y}" stroke="${c}" stroke-opacity=".35" stroke-width="1"/>`;
+  }
+  for (const o of kollar) {
+    const v = son ? son.kol_kz[o.k] || 0 : 0, c = son ? renk(v) : "#10b981";
+    const acik = Object.keys(nn[o.k] || {}).length > 0;
+    s += `<line x1="${cx}" y1="${cy}" x2="${o.x}" y2="${o.y}" stroke="#e5e7eb" stroke-width="3"/>`;
+    if (acik) s += `<line class="akis ${v < 0 ? "geri" : ""}" x1="${o.x}" y1="${o.y}" x2="${cx}" y2="${cy}" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/>`;
+  }
+  for (const d of dis) {
+    const c = d.aktif ? (d.tip === "kilit" ? "#111827" : "#ef4444") : d.ok ? "#10b981" : "#94a3b8";
+    const ic = d.tip === "kilit"
+      ? `<path d="M${d.x - 6} ${d.y - 1}v-3a6 6 0 0 1 12 0v3" fill="none" stroke="${c}" stroke-width="1.7"/><rect x="${d.x - 8}" y="${d.y - 1}" width="16" height="11" rx="2.5" fill="${d.aktif ? c : "none"}" stroke="${c}" stroke-width="1.7"/>`
+      : `<path d="M${d.x - 8} ${d.y + 2}h4l2-6 4 11 2-5h4" fill="none" stroke="${c}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>`;
+    s += `<circle cx="${d.x}" cy="${d.y}" r="21" fill="#fff" stroke="${d.aktif || d.ok ? c : "#e5e7eb"}" stroke-width="1.5"/>${ic}
+    <text x="${d.x}" y="${d.y + 38}" text-anchor="middle" class="dugum-ad">${d.ad}</text><text x="${d.x}" y="${d.y + 52}" text-anchor="middle" class="dugum-alt">${esc(d.alt)}</text>`;
+  }
+  for (const o of kollar) {
+    const v = son ? son.kol_kz[o.k] || 0 : null, c = v === null ? "#10b981" : renk(v);
+    const adet = Object.keys(nn[o.k] || {}).length;
+    const alt = (v === null ? "bugün " : fmtPct(v) + " · ") + (adet ? `${adet} poz.` : "nakit");
+    const ust = o.y < cy;
+    s += `<circle cx="${o.x}" cy="${o.y}" r="25" fill="${c}" class="nabiz" opacity=".4"/>
+    <circle cx="${o.x}" cy="${o.y}" r="25" fill="#fff" stroke="${c}" stroke-width="2"/>
+    <circle cx="${o.x}" cy="${o.y}" r="8" fill="${c}"/>
+    <text x="${o.x}" y="${ust ? o.y - 36 : o.y + 44}" text-anchor="middle" class="dugum-ad">${KOL_AD[o.k]}</text>
+    <text x="${o.x}" y="${ust ? o.y - 50 : o.y + 58}" text-anchor="middle" class="dugum-alt">${esc(alt)}</text>`;
+    void ust;
+  }
+  const pv = son ? son.portfoy_kz : null, pc = pv === null ? "#10b981" : renk(pv);
+  s += `<circle cx="${cx}" cy="${cy}" r="52" fill="${pc}" class="nabiz" opacity=".25"/>
+  <circle cx="${cx}" cy="${cy}" r="56" fill="none" stroke="${pc}" stroke-opacity=".35" stroke-width="6"/>
+  <circle cx="${cx}" cy="${cy}" r="50" fill="url(#cg)"/>
+  <text x="${cx}" y="${cy - 6}" text-anchor="middle" fill="#fff" font-size="11" font-weight="600" letter-spacing=".08em">PORTFÖY</text>
+  <text x="${cx}" y="${cy + 14}" text-anchor="middle" fill="${pv === null ? "#fff" : pv >= 0 ? "#6ee7b7" : "#fca5a5"}" font-size="15" font-weight="700">${pv === null ? "0. gün" : fmtPct(pv)}</text></svg>`;
+  $("yorunge").innerHTML = s;
+  $("agAlt").textContent = son ? `Son kapanış ${trTarih(son.tarih)} · renk o günün K/Z'si` : "İlk K/Z ilk tam günden sonra";
+}
+function sonrakiCiz() {
+  const n = new Date(), h = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate(), 0, 5));
+  if (h <= n) h.setUTCDate(h.getUTCDate() + 1);
+  const dk = Math.round((h - n) / 6e4);
+  $("sonraki").textContent = `Sonraki karar ${Math.floor(dk / 60)} sa ${dk % 60} dk`;
+}
+
+// pozisyon geçmişi: her gün (tarih, net poz). Bugünkü karar = agirlik (yarın tutulacak).
+function pozGecmisi() {
+  const g = D.gunler.filter(x => x.poz).map(x => ({tarih: x.tarih, poz: x.poz}));
+  const bugun = D.son_tarih ? new Date(Date.parse(D.son_tarih + "T00:00:00Z") + 864e5).toISOString().slice(0, 10) : null;
+  if (bugun) g.push({tarih: bugun, poz: net(D.agirlik), yeni: true});
+  return g;
+}
+function gunlukCiz() {
+  const ps = pozGecmisi(), kz = Object.fromEntries(D.gunler.map(g => [g.tarih, g]));
+  const satirlar = [];
+  let e = baslangic, deger = {};
+  for (const g of D.gunler) { deger[g.tarih] = e * g.portfoy_kz; e *= 1 + g.portfoy_kz; }
+  for (let i = ps.length - 1; i >= 0; i--) {
+    const p = ps[i], once = i > 0 ? ps[i - 1].poz : null, rozet = [];
+    const coinler = [...new Set([...Object.keys(p.poz), ...Object.keys(once || {})])].sort((a, b) => Math.abs(p.poz[b] || 0) - Math.abs(p.poz[a] || 0));
+    for (const c of coinler) {
+      const y = yon(p.poz[c] || 0), yo = once ? yon(once[c] || 0) : null;
+      if (once && y === yo) continue;
+      rozet.push(`<span class="cift"><span class="b ${y}">${YON_AD[y]}</span><span class="coin">${esc(c)}</span></span>`);
+    }
+    const g = kz[p.tarih];
+    for (const c of (g && g.kilit && g.kilit.hasar) || []) rozet.push(`<span class="cift"><span class="b K">KİLİT</span><span class="coin">${esc(c)}</span></span>`);
+    if (!rozet.length) rozet.push(`<span style="color:var(--soluk)">Değişiklik yok · ${Object.keys(p.poz).length} pozisyon sürüyor</span>`);
+    const kzh = g ? `<span class="sayi ${g.portfoy_kz >= 0 ? "y" : "k"}">${(deger[p.tarih] >= 0 ? "+" : "−") + fmtUsd(Math.abs(deger[p.tarih]))}<br><small>${fmtPct(g.portfoy_kz)}</small></span>` : `<span style="color:var(--soluk)">yarın</span>`;
+    satirlar.push(`<tr><td class="sayi">${trTarih(p.tarih)}${p.yeni ? "<br><small style='color:var(--soluk)'>03:05 karar</small>" : ""}</td><td>${rozet.join("")}</td><td>${kzh}</td></tr>`);
+  }
+  const SINIR = 12;
+  $("gunlukGovde").innerHTML = (tumu ? satirlar : satirlar.slice(0, SINIR)).join("") || `<tr><td colspan="3" class="bos">Henüz kayıt yok</td></tr>`;
+  const b = $("tumBtn"); b.hidden = satirlar.length <= SINIR;
+  b.textContent = tumu ? "Daha az göster" : `Tümünü gör (${satirlar.length} gün) →`;
+}
+function ciplerCiz() {
+  const n = net(D.agirlik);
+  const liste = ["BTC", ...Object.keys(n).filter(c => c !== "BTC").sort((a, b) => Math.abs(n[b]) - Math.abs(n[a]))].slice(0, 16);
+  $("cipler").innerHTML = sekme === "mum" ? liste.map(c => {
+    const y = c in n ? yon(n[c]) : "F";
+    return `<button aria-pressed="${c === secili}" data-coin="${esc(c)}"><span class="b ${y}" style="margin:0 5px 0 0;padding:1px 5px;font-size:10px">${y}</span>${esc(c)}</button>`;
+  }).join("") : "";
+}
+function yeniGrafik() {
+  if (chart) chart.remove();
+  chart = null; mumSeri = null;
+  const el = $("grafik"); el.innerHTML = "";
+  if (!window.LightweightCharts) { el.innerHTML = `<div class="bos">Grafik kütüphanesi yüklenemedi.</div>`; return null; }
+  chart = LightweightCharts.createChart(el, {
+    autoSize: true, layout: {background: {color: "#ffffff"}, textColor: "#64748b", fontFamily: "Inter, system-ui, sans-serif"},
+    grid: {vertLines: {color: "#f1f5f9"}, horzLines: {color: "#f1f5f9"}}, rightPriceScale: {borderColor: "#e6e9ee"},
+    timeScale: {borderColor: "#e6e9ee"}, crosshair: {mode: 0}, localization: {locale: "tr-TR"}});
+  return chart;
+}
+async function mumCiz() {
+  const coin = secili;
+  $("grafikBaslik").textContent = `${coin}USDT 1G — karar ve fiyat`;
+  $("fiyat").textContent = ""; $("grafikAlt").textContent = "Yükleniyor…";
+  const m = await mumlar(coin);
+  if (coin !== secili || sekme !== "mum") return;
+  const c = yeniGrafik(); if (!c) return;
+  if (!m) { $("grafik").innerHTML = `<div class="bos">Binance verisine ulaşılamadı.<br>Bağlantını kontrol et; karar akışı yine güncel.</div>`; $("grafikAlt").textContent = "Binance · erişim yok"; return; }
+  $("grafikAlt").textContent = `${m.sym} · 1G · ${m.kaynak}`;
+  const mum = c.addCandlestickSeries({upColor: "#10b981", downColor: "#ef4444", borderVisible: false, wickUpColor: "#10b981", wickDownColor: "#ef4444"});
+  mum.setData(m.veri); mumSeri = mum; mumSym = m.sym;
+  const hac = c.addHistogramSeries({priceFormat: {type: "volume"}, priceScaleId: "h", lastValueVisible: false, priceLineVisible: false});
+  c.priceScale("h").applyOptions({scaleMargins: {top: .82, bottom: 0}});
+  hac.setData(m.veri.map(x => ({time: x.time, value: x.hacim, color: x.close >= x.open ? "rgba(16,185,129,.28)" : "rgba(239,68,68,.28)"})));
+  // giriş/çıkış işaretleri: pozisyon yönü değiştiği günün mumunda
+  const zaman = new Set(m.veri.map(x => x.time)), isaret = [];
+  let onceki = "F";
+  for (const p of pozGecmisi()) {
+    const y = yon(p.poz[coin] || 0); const t = Date.parse(p.tarih + "T00:00:00Z") / 1000;
+    if (y !== onceki && zaman.has(t)) isaret.push(y === "L" ? {time: t, position: "belowBar", color: "#10b981", shape: "arrowUp", text: "LONG"}
+      : y === "S" ? {time: t, position: "aboveBar", color: "#ef4444", shape: "arrowDown", text: "SHORT"}
+      : {time: t, position: "aboveBar", color: "#64748b", shape: "circle", text: "FLAT"});
+    onceki = y;
+  }
+  mum.setMarkers(isaret);
+  c.timeScale().setVisibleLogicalRange({from: Math.max(0, m.veri.length - (innerWidth < 640 ? 30 : 60)), to: m.veri.length + 2});
+  const s = m.veri[m.veri.length - 1], deg = s.close / s.open - 1;
+  $("fiyat").innerHTML = `${fmtUsd(s.close, s.close < 1 ? 5 : 2)} <span class="${deg >= 0 ? "y" : "k"}" style="font-size:13px">(${fmtPct(deg)})</span>`;
+}
+async function kiyasCiz() {
+  $("grafikBaslik").textContent = "Portföy vs BTC al-tut";
+  $("grafikAlt").textContent = "Aynı dönem · 1x sanal portföy, başlangıç = 1"; $("fiyat").textContent = "";
+  const c = yeniGrafik(); if (!c) return;
+  if (!D.gunler.length) { $("grafik").innerHTML = `<div class="bos">Kıyas ilk tam günden sonra çizilir.<br>Sanal izleme 0. günde.</div>`; return; }
+  const t0 = Date.parse(D.gunler[0].tarih + "T00:00:00Z") / 1000 - 86400;
+  let e = 1; const pf = [{time: t0, value: 1}];
+  for (const g of D.gunler) { e *= 1 + g.portfoy_kz; pf.push({time: Date.parse(g.tarih + "T00:00:00Z") / 1000, value: e}); }
+  const btc = [{time: t0, value: 1}];
+  const m = await mumlar("BTC");
+  if (sekme !== "kiyas") return;
+  const kap = m ? Object.fromEntries(m.veri.map(x => [x.time, x.close])) : {};
+  const taban = kap[t0];
+  if (taban) for (const p of pf.slice(1)) { if (kap[p.time]) btc.push({time: p.time, value: kap[p.time] / taban}); }
+  else { const b0 = D.gunler[0].btc_kapanis; for (const g of D.gunler) if (g.btc_kapanis) btc.push({time: Date.parse(g.tarih + "T00:00:00Z") / 1000, value: g.btc_kapanis / b0}); btc.shift(); }
+  const fmt = {type: "custom", formatter: v => v.toFixed(3) + "x"};
+  c.addLineSeries({color: "#10b981", lineWidth: 2.5, title: "Portföy", priceFormat: fmt}).setData(pf);
+  c.addLineSeries({color: "#f59e0b", lineWidth: 2, title: "BTC", priceFormat: fmt}).setData(btc);
+  c.timeScale().fitContent();
+  const fark = pf[pf.length - 1].value - (btc.length ? btc[btc.length - 1].value : 1);
+  $("fiyat").innerHTML = `<span class="${fark >= 0 ? "y" : "k"}" style="font-size:14px">BTC'ye göre ${fmtPct(fark)}</span>`;
+}
+const grafikCiz = () => sekme === "mum" ? mumCiz() : kiyasCiz();
+
+function hepsi() {
+  const m = metrikler(D.gunler);
+  ust(m); rozetler(); metrikCiz(m); karneCiz(m); yorungeCiz(m); sonrakiCiz(); gunlukCiz(); ciplerCiz();
+}
+async function yukle(ilk) {
+  try {
+    D = await durumGetir(); D.gunler = D.gunler || [];
+    sonKosu = await sonKosuGetir(D);
+    $("uyari").style.display = "none";
+    hepsi();
+    if (ilk) grafikCiz();
+  } catch (e) {
+    const u = $("uyari"); u.style.display = "block"; u.textContent = "durum.json okunamadı: " + e.message + ". Sayfayı yenile.";
+    $("ustRozet").className = "rozet bayat"; $("ustRozetYazi").textContent = "VERİ YOK";
+  }
+}
+
+$("baslangic").value = String(baslangic);
+$("baslangic").addEventListener("change", e => { baslangic = Number(e.target.value); try { localStorage.setItem("baslangic", baslangic); } catch (x) {} if (D) { ust(metrikler(D.gunler)); gunlukCiz(); } });
+document.querySelector(".sekmeler").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  sekme = b.dataset.sekme; document.querySelectorAll(".sekmeler button").forEach(x => x.setAttribute("aria-selected", x === b));
+  ciplerCiz(); grafikCiz();
+});
+$("cipler").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; secili = b.dataset.coin; ciplerCiz(); mumCiz(); });
+$("tumBtn").addEventListener("click", () => { tumu = !tumu; gunlukCiz(); });
+setInterval(() => { if (D) { rozetler(); sonrakiCiz(); } }, 30000);
+setInterval(() => yukle(false), 10 * 60000);
+async function sonMum() {  // dakikalık: yalnız son mumu güncelle (yakınlaştırma bozulmaz)
+  if (sekme !== "mum" || document.hidden || !mumSeri || !mumSym) return;
+  const u = mumSym.startsWith("1000") || $("grafikAlt").textContent.includes("vadeli") ? VADELI : SPOT;
+  try {
+    const k = await (await fetch(`${u}?symbol=${mumSym}&interval=1d&limit=1`)).json(), x = k[0];
+    const s = {time: Math.floor(x[0] / 1000), open: +x[1], high: +x[2], low: +x[3], close: +x[4]};
+    mumSeri.update(s); const deg = s.close / s.open - 1;
+    $("fiyat").innerHTML = `${fmtUsd(s.close, s.close < 1 ? 5 : 2)} <span class="${deg >= 0 ? "y" : "k"}" style="font-size:13px">(${fmtPct(deg)})</span>`;
+  } catch (e) {}
+}
+setInterval(sonMum, 60000);
+yukle(true);
+</script>
+</body>
+</html>
