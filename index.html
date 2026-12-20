@@ -14,8 +14,12 @@
 <meta name="apple-mobile-web-app-title" content="Kripto Masa">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<link rel="preconnect" href="https://data-api.binance.vision" crossorigin>
+<link rel="preconnect" href="https://unpkg.com">
+<link rel="dns-prefetch" href="https://fapi.binance.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
+<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js" defer id="lwc" onload="this.dataset.bitti=1" onerror="this.dataset.bitti=1"></script>
 <style>
 :root{
   --bg:#f5f7f9; --kart:#fff; --kart2:#f9fafb; --cizgi:#e6e9ee; --yazi:#0f172a; --soluk:#64748b; --cok-soluk:#94a3b8;
@@ -588,7 +592,7 @@ const DEPO = "inanhakann-cell/kripto-izleme";
 const KOLLAR = ["trend", "fk", "akis", "th"];
 const KOL_AD = {trend: "BTC Trend", fk: "Fonlama Karşıtı", akis: "Emir Akışı", th: "Ters Hafıza"};
 // Ön kayıt (2026-12-19, SABİT): Aşama 1 = 42 gün; izleme alarmları: düşüş −%18, kayma ≤ %0,15, korelasyon < 0,35.
-const ASAMA1_GUN = 42, ASAMA1_KOSU = 40, KOPMA_ESIK = 30, KALP_ESIK_DK = 120, KAYMA_ESIK = 0.0015, DD_ESIK = -0.18, KOR_ESIK = 0.35, BAYAT_SAAT = 26, DISK_UYAR = 85, DISK_KOTU = 92;
+const ASAMA1_GUN = 42, ASAMA1_KOSU = 40, KOPMA_ESIK = 30, KALP_ESIK_DK = 120, KAYMA_ESIK = 0.0015, DD_ESIK = -0.18, KOR_ESIK = 0.35, BAYAT_SAAT = 26, DISK_UYAR = 85, KOPMA_UYAR = 10, DISK_KOTU = 92;
 const SPOT = "https://data-api.binance.vision/api/v3/klines";
 const VADELI = "https://fapi.binance.com/fapi/v1/klines";
 
@@ -648,8 +652,9 @@ async function sonKosuGetir(d) {
     const r = await fetch(`https://api.github.com/repos/${DEPO}/commits?path=durum.json&per_page=1`, {cache: "no-store"});
     if (r.ok) { const j = await r.json(); if (j[0]) return new Date(j[0].commit.committer.date); }
   } catch (e) {}
-  return d.son_tarih ? new Date(Date.parse(d.son_tarih + "T00:05:00Z") + 864e5) : null;  // yedek: koşu = son_tarih + 1 gün 00:05 UTC
+  return sonKosuYedek(d);
 }
+const sonKosuYedek = d => d.son_tarih ? new Date(Date.parse(d.son_tarih + "T00:05:00Z") + 864e5) : null;  // koşu = son_tarih + 1 gün 00:05 UTC
 async function mumlar(coin) {
   const adaylar = [[SPOT, coin + "USDT"], [VADELI, coin + "USDT"], [VADELI, "1000" + coin + "USDT"]];
   for (const [u, sym] of adaylar) {
@@ -701,7 +706,7 @@ function kaydediciDurum(k, simdi = Date.now()) {  // VPS gece özeti → rozet d
   const kz = kopma === null ? "kopma —" : `${fmtNum(kopma, kopma % 1 ? 1 : 0)} dk kopma`;
   const ad = {aktif: "AKTİF", gecikmeli: "GECİKMELİ", durdu: "DURDU", yok: "VERİ YOK"}[durum] || durum.toUpperCase();
   let st = durum === "durdu" || durum === "yok" || (kopma !== null && kopma > KOPMA_ESIK) || (disk !== null && disk >= DISK_KOTU) ? "kotu"
-    : durum === "gecikmeli" || eski || (kopma !== null && kopma > 0) || (disk !== null && disk >= DISK_UYAR) ? "uyar" : "iyi";
+    : durum === "gecikmeli" || eski || (kopma !== null && kopma > KOPMA_UYAR) || (disk !== null && disk >= DISK_UYAR) ? "uyar" : "iyi";
   const dy = disk !== null && disk >= DISK_UYAR ? ` · disk %${fmtNum(disk, 0)}` : "";
   return {s: st, kopma, disk, yazi: `Kaydedici: ${ad} · ${kz}${dy}${eski ? " · ölçüm eski" : ""}`};
 }
@@ -757,7 +762,7 @@ function metrikCiz(m) {
   $("mSharpe").textContent = m && m.gun > 1 ? fmtNum(m.sr) : "—";
   const dd = $("mDD"); dd.textContent = m ? fmtPct(m.dd, 1) : "—"; dd.className = "sayi " + (m && m.dd < 0 ? "k" : "");
   $("mKor").textContent = m && !isNaN(m.kor) ? fmtNum(m.kor) : "—";
-  $("mKayma").textContent = m && !isNaN(m.kayma) ? "%" + fmtNum(m.kayma * 100) : "—";
+  $("mKayma").textContent = m && !isNaN(m.kayma) ? fmtPct(m.kayma) : "—";
   ibreCiz("gSharpe", m && m.gun > 1 ? m.sr : null, -1, 3, 0, v => v >= 0);
   ibreCiz("gDD", m ? m.dd : null, 0, -0.3, DD_ESIK, v => v > DD_ESIK);
   ibreCiz("gKor", m && !isNaN(m.kor) ? m.kor : null, 0, 1, KOR_ESIK, v => v < KOR_ESIK);
@@ -783,7 +788,7 @@ function karneCiz(m) {
   $("karne").innerHTML = [
     satir(g >= ASAMA1_GUN ? "ok" : "bek", "Gün (Aşama 1)", `${Math.min(g, ASAMA1_GUN)}/${ASAMA1_GUN}`),
     satir(!m ? "bek" : kosuEksik <= ASAMA1_GUN - ASAMA1_KOSU ? "ok" : "no", `Başarılı koşu ≥ ${ASAMA1_KOSU}/${ASAMA1_GUN}`, m ? `${m.kosu}/${g}` : "—"),
-    satir(kayma === null ? "bek" : kayma <= KAYMA_ESIK ? "ok" : "no", "00:05 kayma ≤ %0,15", kayma === null ? "—" : "%" + fmtNum(kayma * 100)),
+    satir(kayma === null ? "bek" : kayma <= KAYMA_ESIK ? "ok" : "no", "00:05 kayma ≤ %0,15", kayma === null ? "—" : fmtPct(kayma)),
     satir(!m ? "bek" : m.dd > DD_ESIK ? "ok" : "no", "Max düşüş > −%18", m ? fmtPct(m.dd, 1) : "—"),
     satir(kr === null ? "bek" : kr < KOR_ESIK ? "ok" : "no", "Kollar arası korelasyon < 0,35", kr === null ? "—" : fmtNum(kr)),
     satir(kopma === null ? "bek" : kopma <= KOPMA_ESIK ? "ok" : "no", "Kaydedici kopması ≤ 30 dk", kopma === null ? "—" : `${fmtNum(kopma, kopma % 1 ? 1 : 0)} dk · 24 s`),
@@ -928,7 +933,15 @@ function yeniGrafik() {
   if (chart) chart.remove();
   chart = null; mumSeri = null;
   const el = $("grafik"); el.innerHTML = "";
-  if (!window.LightweightCharts) { el.innerHTML = `<div class="bos">Grafik kütüphanesi yüklenemedi.</div>`; return null; }
+  if (!window.LightweightCharts) {  // kütüphane ertelenmiş yükleniyor (defer): hazır olunca grafiği çiz
+    const sc = $("lwc");
+    if (sc && !sc.dataset.bitti) {
+      el.innerHTML = `<div class="bos">Grafik yükleniyor…</div>`;
+      if (!sc.dataset.bekle) { sc.dataset.bekle = 1; sc.addEventListener("load", () => grafikCiz(), {once: true}); }
+      return null;
+    }
+    el.innerHTML = `<div class="bos">Grafik kütüphanesi yüklenemedi.</div>`; return null;
+  }
   const v = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   chart = LightweightCharts.createChart(el, {
     autoSize: true, layout: {background: {color: v("--kart")}, textColor: v("--soluk"), fontFamily: "Inter, system-ui, sans-serif"},
@@ -1011,15 +1024,33 @@ async function gunMumu(coin) {
       SEMBOL[coin] = [u, sym]; return {acilis: +k[1], son: +k[4]};
     } catch (e) {}
   }
+  if (SEMBOL[coin]) { delete SEMBOL[coin]; return gunMumu(coin); }  // önbellekteki sembol geçersizleşmiş: baştan çöz
   return null;
 }
 const tumCoinler = () => [...new Set(KOLLAR.flatMap(k => Object.keys((D.agirlik || {})[k] || {})))];
 const getiriOf = c => FIYAT[c] && FIYAT[c].acilis > 0 ? FIYAT[c].son / FIYAT[c].acilis - 1 : null;
 const wsCanli = () => ws && ws.readyState === 1 && Date.now() - wsSon < 15000;
+try { Object.assign(SEMBOL, JSON.parse(localStorage.getItem("sembol") || "{}")); } catch (e) {}
+const TOPLU = SPOT.replace("/klines", "/ticker/tradingDay");
+const topluDisi = new Set();  // toplu istekte 400 aldıran, sembolü henüz bilinmeyen coinler: bu oturumda tekil yoldan
+async function topluAcilis(coinler) {  // spot coinlerin UTC gün açılışı + son fiyatı tek istekte; olmazsa {} (tekil yedeğe düşer)
+  const spot = coinler.filter(c => SEMBOL[c] ? SEMBOL[c][0] === SPOT : !topluDisi.has(c)), out = {};
+  for (let i = 0; i < spot.length; i += 100) {
+    const parca = spot.slice(i, i + 100), sym = parca.map(c => SEMBOL[c] ? SEMBOL[c][1] : c + "USDT");
+    try {
+      const r = await fetch(`${TOPLU}?symbols=${encodeURIComponent(JSON.stringify(sym))}&type=MINI`); if (!r.ok) { if (r.status === 400) parca.filter(c => !SEMBOL[c]).forEach(c => topluDisi.add(c)); continue; }
+      const j = await r.json(); if (!Array.isArray(j)) continue;
+      const harita = Object.fromEntries(j.filter(x => x && x.symbol).map(x => [x.symbol, x]));
+      parca.forEach((c, k) => { const x = harita[sym[k]]; if (x && +x.openPrice > 0) { SEMBOL[c] = [SPOT, sym[k]]; out[c] = {acilis: +x.openPrice, son: +x.lastPrice}; } });
+    } catch (e) {}
+  }
+  return out;
+}
 async function canliHesap() {
   if (!D || document.hidden) return;
-  const coinler = tumCoinler();
-  const sonuc = await Promise.all(coinler.map(gunMumu));
+  const coinler = tumCoinler(), toplu = await topluAcilis(coinler);
+  const sonuc = await Promise.all(coinler.map(c => toplu[c] || gunMumu(c)));
+  try { localStorage.setItem("sembol", JSON.stringify(SEMBOL)); } catch (e) {}
   coinler.forEach((c, i) => {
     const r = sonuc[i]; if (!r || !(r.acilis > 0)) return;
     const wsTaze = wsCanli() && FIYAT[c] && FIYAT[c].ws;
@@ -1315,7 +1346,8 @@ function hepsi() {
 async function yukle(ilk) {
   try {
     D = await durumGetir(); D.gunler = D.gunler || [];
-    sonKosu = await sonKosuGetir(D);
+    if (ilk || !sonKosu) sonKosu = sonKosuYedek(D);  // ilk çizim GitHub API'yi beklemez; kesin saat gelince rozet güncellenir
+    sonKosuGetir(D).then(t => { if (t) { sonKosu = t; rozetler(); } });
     $("uyari").style.display = "none";
     hepsi(); teraziCiz();
     if (ilk) grafikCiz();

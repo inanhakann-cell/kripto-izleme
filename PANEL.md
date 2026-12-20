@@ -54,7 +54,7 @@ Kokpitin altında, salt okunur. Üstte son 03:05 kararının kayan şeridi var: 
 - Başlık altında canlı "N Long (±%) · M Short (±%)" özeti (kola katkı = ağırlık × canlı getiri).
 - Sıralama: Varsayılan (ağırlık) / Etki (kola canlı katkının mutlak büyüklüğü; ≤3 sn'de bir).
 - Kaydedici rozeti durum.json `kaydedici` alanından: `durum` (aktif/gecikmeli/durdu/yok), `son_veri_utc`,
-  `kopma_24s_dk`, `max_kopma_dk`. Yeşil: aktif + 0 dk; sarı: kopma > 0, gecikmeli ya da ölçüm > 26 saat; kırmızı: durdu ya da kopma > 30 dk.
+  `kopma_24s_dk`, `max_kopma_dk`. Yeşil: aktif + kopma ≤ 10 dk; sarı: kopma > 10 dk, gecikmeli ya da ölçüm > 26 saat; kırmızı: durdu ya da kopma > 30 dk.
   Ölçüm gecelik (03:05 TR); anlık alarm Telegram bekçisinden gelir. IP/anahtar yok.
 
 ## Brüt / net teşhisi ve sağlık
@@ -63,6 +63,12 @@ Kokpitin altında, salt okunur. Üstte son 03:05 kararının kayan şeridi var: 
 - "Günlük karar akışı" kartının üstünde tek satır: `Brüt … · Maliyet/kayma … · Fonlama … → Net …`. Veri yoksa uydurmaz, bekleme metni gösterir.
 - `kaydedici.disk_yuzde`: yalnız sayı. Rozet ≥ %85 sarı, ≥ %92 kırmızı; yüzde rozet detayında (üzerine gelince). Telegram bekçisi ≥ %85'te uyarır (15 dk'da bir kontrol, 6 saatte bir tekrar).
 - Üst rozet: son koşu 26 saatten eskiyse sarı `GECİKMELİ`, ~48 saatten eskiyse kırmızı `GECİKMELİ`.
+
+## Hız
+- Grafik kütüphanesi `defer`; hazır olmadan grafik istenirse "Grafik yükleniyor…" yazar, yüklenince çizer. Yazı tipi CSS'i çizimi bloklamaz.
+- İlk çizim GitHub API'yi (son koşu saati) beklemez: önce `son_tarih`ten tahmin, kesin saat gelince rozet güncellenir.
+- Canlı K/Z açılışları tek istekte (`/api/v3/ticker/tradingDay?symbols=[…]`, en çok 100 sembol). 400 alınırsa sembolü bilinmeyen coinler o oturumda tekil yoldan çözülür.
+- Çözülen semboller `localStorage.sembol`'de tutulur; geçersizleşen sembol baştan çözülür.
 
 ## Doğrulama
 - Playwright testleri: `kokpit_test` 68 kontrol; `rontgen`, `jarvis`, `kayit` ve `terazi` regresyon takımları. Hepsi geçti.
