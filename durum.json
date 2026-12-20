@@ -352,9 +352,9 @@
  "baslangic": "2026-12-19",
  "kod_surumu": "e04230e",
  "kaydedici": {
-  "olcum": "2026-12-20T00:10:01.018540+00:00",
-  "kalp": "2026-12-20T00:10:00+00:00",
-  "kalp_gecikme_dk": 0.0,
+  "olcum": "2026-12-20T12:05:21.129803+00:00",
+  "kalp": "2026-12-20T12:05:18+00:00",
+  "kalp_gecikme_dk": 0.1,
   "ozet": {
    "gun": "2026-12-19",
    "tasfiye": 764,
@@ -364,8 +364,9 @@
    "kopma_dk": 0.0589
   },
   "durum": "aktif",
-  "son_veri_utc": "2026-12-20T00:10:00+00:00",
-  "kopma_24s_dk": 5.8,
-  "max_kopma_dk": 0.1
+  "son_veri_utc": "2026-12-20T12:05:18+00:00",
+  "kopma_24s_dk": 2.3,
+  "max_kopma_dk": 0.0,
+  "disk_yuzde": 10.6
  }
 }
