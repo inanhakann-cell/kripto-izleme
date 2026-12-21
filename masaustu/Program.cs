@@ -84,6 +84,10 @@ namespace KriptoIzleme
                 cikiliyor = true; Close(); return;
             }
             var c = web.CoreWebView2;
+            var kokpit = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "kokpit");
+            bool paket = File.Exists(Path.Combine(kokpit, "index.html"));
+            if (paket)
+                c.SetVirtualHostNameToFolderMapping("kokpit.invalid", kokpit, CoreWebView2HostResourceAccessKind.DenyCors);
             c.PermissionRequested += (s, e) =>
             {
                 if (e.PermissionKind == CoreWebView2PermissionKind.Microphone)
@@ -101,7 +105,9 @@ namespace KriptoIzleme
             {
                 if (e.IsSuccess || !Kurallar.PencereIcinde(c.Source) || c.Source.StartsWith("data:")) return;
                 if (e.WebErrorStatus == CoreWebView2WebErrorStatus.OperationCanceled) return;
-                c.NavigateToString(HataSayfasi);
+                if (paket && !c.Source.StartsWith(Kurallar.Yerel, StringComparison.OrdinalIgnoreCase))
+                    c.Navigate(Kurallar.Yerel + "index.html");
+                else c.NavigateToString(HataSayfasi);
             };
             TazeYukle();
         }
@@ -213,3 +219,4 @@ namespace KriptoIzleme
         }
     }
 }
+

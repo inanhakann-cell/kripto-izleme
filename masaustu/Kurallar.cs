@@ -8,6 +8,8 @@ namespace KriptoIzleme
     {
         public const string Adres = "https://inanhakann-cell.github.io/kripto-izleme/";
 
+        public const string Yerel = "https://kokpit.invalid/";
+
         static bool PanelAdresi(string uri) =>
             uri != null && uri.StartsWith(Adres, StringComparison.OrdinalIgnoreCase);
 
@@ -22,7 +24,7 @@ namespace KriptoIzleme
 
         /// <summary>Panel sayfası ve iç hata sayfası pencerede kalır; diğer her şey varsayılan tarayıcıya gider.</summary>
         public static bool PencereIcinde(string uri) =>
-            PanelAdresi(uri) || (uri != null && (uri.StartsWith("data:") || uri == "about:blank"));
+            PanelAdresi(uri) || (uri != null && (uri.StartsWith(Yerel, StringComparison.OrdinalIgnoreCase) || uri.StartsWith("data:") || uri == "about:blank"));
 
         /// <summary>Tarayıcıya yalnız http(s) adresleri gönderilir (dosya/komut açtırılamaz).</summary>
         public static bool TarayicidaAcilabilir(string uri) =>
@@ -51,3 +53,4 @@ namespace KriptoIzleme
         }
     }
 }
+

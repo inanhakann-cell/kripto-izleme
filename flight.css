@@ -1,0 +1,184 @@
+.rail,
+.route,
+.switcher {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow: auto;
+  scroll-snap-type: x proximity;
+  padding: 6px 0;
+  scrollbar-width: thin;
+}
+.rail button,
+.route button,
+#copyDesk,
+#launch,
+#depth button {
+  min-height: 42px;
+  flex: none;
+  scroll-snap-align: start;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  background: var(--well);
+  padding: 9px 12px;
+  transition:
+    transform 0.16s,
+    border-color 0.16s;
+}
+.rail button:hover,
+.route button:hover,
+#copyDesk:hover,
+#depth button:hover {
+  border-color: var(--steel);
+}
+button:active {
+  transform: scale(0.96);
+}
+.rail small,
+.route small {
+  color: var(--steel);
+  font: 12px monospace;
+}
+.route {
+  display: grid;
+  gap: 9px;
+  padding-left: 22px;
+  position: relative;
+}
+.route:before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 26px;
+  bottom: 26px;
+  border-left: 1px dashed var(--line);
+}
+.route button {
+  position: relative;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.route button:before {
+  content: "";
+  position: absolute;
+  left: -19px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--line);
+}
+.route [aria-pressed="true"]:before {
+  background: var(--up);
+  animation: packet 1s ease-out;
+}
+.route [aria-pressed="true"],
+#sound[aria-pressed="true"] {
+  border-color: var(--up);
+  color: var(--up);
+}
+@keyframes packet {
+  from {
+    transform: translateY(-38px);
+  }
+}
+#math {
+  min-height: 90px;
+  line-height: 1.55;
+}
+#launch {
+  background: var(--up);
+  color: var(--bg);
+  margin-top: 12px;
+  width: 100%;
+  font-weight: 650;
+}
+#depth label {
+  display: block;
+  color: var(--mut);
+  margin: 10px 0;
+}
+#depth label b {
+  float: right;
+  color: var(--ink);
+}
+#depth input {
+  width: 100%;
+}
+.levels {
+  display: grid;
+  grid-template-columns: 50px auto;
+  align-items: center;
+  gap: 3px;
+  font: 11px monospace;
+  color: var(--mut);
+}
+.levels i {
+  height: 8px;
+  background: var(--up);
+  opacity: 0.7;
+}
+.levels i:before {
+  content: "";
+  display: block;
+  width: var(--used);
+  height: 100%;
+  background: var(--down);
+  transition: width 0.21s;
+}
+#depth .player {
+  flex-wrap: wrap;
+}
+#depth button:disabled {
+  opacity: 0.45;
+}
+.cloud {
+  width: 100%;
+  display: block;
+  max-height: 510px;
+  color: var(--mut);
+  background: radial-gradient(var(--edge) 0.75px, transparent 1px) 0 0/16px 16px;
+}
+.cloud g {
+  cursor: pointer;
+}
+.cloud circle {
+  stroke: currentColor;
+  fill: currentColor;
+  fill-opacity: 0.12;
+  animation: drift 5s ease-in-out infinite alternate;
+}
+.cloud g:is(:focus, :hover) circle {
+  fill-opacity: 0.32;
+  stroke-width: 2;
+}
+.cloud text {
+  fill: currentColor;
+  font-weight: 650;
+}
+@keyframes drift {
+  to {
+    fill-opacity: .22;
+  }
+}
+#race,
+#sieve,
+#pipe,
+#depth,
+#net,
+#crash {
+  min-width: 0;
+  scroll-margin-top: 90px;
+}
+#coin,
+#logInfo {
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.cloud{max-height:460px}

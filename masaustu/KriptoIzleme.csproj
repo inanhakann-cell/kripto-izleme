@@ -15,6 +15,10 @@
     <DebugType>none</DebugType>
   </PropertyGroup>
   <ItemGroup>
+    <Content Include="../index.html;../desk.js;../cockpit.js;../cockpit.css;../flight.js;../flight.css;../denetim.json;../lab.json;../manifest.json;../icon.png;../apple.png;../icon512.png">
+      <Link>kokpit/%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Compile Remove="testler/**" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Drawing" />
@@ -22,3 +26,4 @@
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
   </ItemGroup>
 </Project>
+

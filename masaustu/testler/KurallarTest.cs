@@ -3,6 +3,14 @@ using Xunit;
 
 public class KurallarTest
 {
+    [Fact]
+    public void YerelPaket()
+    {
+        Assert.True(Kurallar.PencereIcinde(Kurallar.Yerel + "index.html"));
+        Assert.False(Kurallar.PencereIcinde("https://kokpit.invalid.example/"));
+        Assert.False(Kurallar.MikrofonIzinli(Kurallar.Yerel));
+    }
+
     [Theory]
     [InlineData("https://inanhakann-cell.github.io/kripto-izleme/", true)]
     [InlineData("https://inanhakann-cell.github.io/kripto-izleme/index.html?x=1", true)]
@@ -67,3 +75,4 @@ public class TazeAdresTest
         Assert.NotEqual(Kurallar.TazeAdres(1), Kurallar.TazeAdres(2));
     }
 }
+

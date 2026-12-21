@@ -1,7 +1,9 @@
-const version = "kripto-desk-2";
+const version = "kripto-desk-3";
 const base = [
   "./",
   "index.html",
+  "flight.js",
+  "flight.css",
   "desk.js",
   "cockpit.js",
   "cockpit.css",

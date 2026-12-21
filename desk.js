@@ -47,7 +47,7 @@ const tabs = ["Genel bakış", "Pozisyonlar", "Güvenlik", "Simülasyon"],
     "Portföy özeti",
     "Açık pozisyonlar",
     "Risk ve yürütme",
-    "Tarihsel simülasyon",
+    "Simülasyon kokpiti",
   ],
   paths = [
     "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
@@ -503,11 +503,13 @@ function health() {
 function simulation() {
   if (!sim || !lab) return "<p>Denetim arşivi yükleniyor…</p>";
   return (
+    launchpad() +
     replay() +
     '<div class="pair">' +
     crashCard() +
     filterCard() +
     "</div>" +
+    universe() +
     card(
       "Geçmiş performans",
       '<div class="pair">' +
@@ -539,7 +541,7 @@ function simulation() {
           )
           .join("") +
         '</div><p class="figfoot">2.466 gün · 191 sembol · Tek yön maliyeti. Sermaye seçimi yalnız erteleme ölçümünü değiştirir. Denetim getirilerinde tarihsel minimum emir ve derinlik uygulanmadı. Geçmiş sonuçlar gelecek getiri garantisi vermez.</p><a href="denetim.json">Denetim verileri ve kaynakları</a>',
-      seg("cost", ["12 bp", "24 bp"], cost),
+      tag(cost ? "24 bp" : "12 bp"),
     )
   );
 }
@@ -579,6 +581,7 @@ function render() {
     box.innerHTML = simulation();
     if (sim && lab) {
       drawRace();
+      depthDraw();
       drawCrash();
       labels();
     }
@@ -597,7 +600,10 @@ function render() {
   if (tab === 1) {
     box.innerHTML =
       '<div class="grid">' +
+      "<div class=stack>" +
+      universe() +
       book() +
+      "</div>" +
       '<div class="stack">' +
       arms() +
       flow() +
@@ -622,6 +628,7 @@ function render() {
       seg("range", ["Tümü", "30 G", "7 G"], range),
     ) +
     flow() +
+    blackBox() +
     card(
       "Son günlük karar",
       row(
@@ -693,6 +700,8 @@ window.addEventListener("resize", () => {
   frame = requestAnimationFrame(chart);
 });
 async function json(url) {
+  if (location.hostname === "kokpit.invalid" && url.startsWith("durum.json"))
+    url = publicDesk + url;
   const ctrl = new AbortController(),
     id = setTimeout(() => ctrl.abort(), 12000);
   try {
@@ -769,18 +778,18 @@ async function reload(force = false) {
       published = null;
       snapshot(d);
       save("desk-last", d);
-      render();
+      if (tab !== 3) render();
       historyLoad();
     }
   } catch {
     offline = true;
     $("#alert").textContent =
       "Güncelleme alınamadı. Son başarılı kayıt varsa gösteriliyor.";
-    render();
+    if (tab !== 3) render();
   } finally {
     busy = false;
     $("#refresh").disabled = false;
-    if (!data) render();
+    if (!data && tab !== 3) render();
   }
 }
 let cache = read("desk-last", null);
@@ -803,5 +812,5 @@ setInterval(() => {
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) reload();
 });
-if ("serviceWorker" in navigator)
+if (location.hostname !== "kokpit.invalid" && "serviceWorker" in navigator)
   navigator.serviceWorker.register("./sw.js").catch(() => {});

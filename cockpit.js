@@ -57,7 +57,7 @@ function flow() {
     "Spot BTC",
     "Net vadeli",
   ];
-  const w = m?.kol_agirliklari ?? m?.agirlik;
+  const w = m?.kol_agirliklari ?? m?.kol_butceleri;
   function weight(i) {
     const x = w?.[Object.keys(names)[i]];
     return ok(x) ? pct(x) : "—";
@@ -77,7 +77,7 @@ function flow() {
     "Miks · Strateji akışı",
     `<div class="flow">${items.map(([col, r], i) => `<button data-node="${i}" style="grid-column:${col};grid-row:${r}" aria-pressed="${node === i}" class="${node === i ? "active" : ""}">${list[i]}${i < 4 ? "<b>" + weight(i) + "</b>" : ""}</button>`).join("")}
  ${link(2, "M0 25H100 M0 83C50 83 50 141 100 141 M0 141H100 M0 199C50 199 50 141 100 141")}
- ${link(3, "M0 25H100") + link(4, "M0 25H100 M0 141H100")}</div><div class="note" id="detail"></div><p class="figfoot">Akış, işlem kurallarını gösterir. Çizgi kalınlığı pozisyon büyüklüğü değildir. — işaretli ağırlıklar yayımlanmadı.</p>`,
+ ${link(3, "M0 25H100") + link(4, "M0 25H100 M0 141H100")}</div><div class="note" id="detail"></div><p class="figfoot">${m?.kol_agirliklari ? "Yayımlanan kol ağırlıkları" : m?.kol_butceleri ? "Sermaye bütçesi · gerçekleşen pozisyonlar yayımlanmıyor" : "Akış, işlem kurallarını gösterir."} Çizgi kalınlığı pozisyon büyüklüğü değildir. — işaretli ağırlıklar yayımlanmadı.</p>`,
     tag("1×"),
   );
 }
@@ -127,7 +127,7 @@ const iso = (t) => new Date(t).toISOString().slice(0, 10);
 function timeline() {
   const ix = lab.days.length - 42 * (win + 1);
   series = [[0, 0]];
-  for (const r of lab.days.slice(ix, ix + 42))
+  for (const r of (cost ? lab.double : lab.days).slice(ix, ix + 42))
     series.push(r.map((v, i) => (1 + series.at(-1)[i]) * (1 + v) - 1));
   const vals = series.flat();
   extent = [Math.min(...vals), Math.max(...vals)];
@@ -145,11 +145,13 @@ function replay() {
     '<div id="race">' +
     card(
       "42 günlük yarış",
-      `<div class="score"><span class="up">Aşama 1<b id="aScore"></b></span><span class="second">Miks 1×<b id="mScore"></b></span><span><small>Gün</small><b id="progress"></b></span></div>
+      `<div class="switcher">${seg("cost", ["Normal masraf", "2× borsa masrafı"], cost)}</div>
+ <p class="figfoot">2024–26 denetimi · yıllık net &nbsp; Aşama 1 <b>%${num(sim.sistem[0][cost * 3][1])}</b> &nbsp; Miks <b>%${num(sim.sistem[1][cost * 3][1])}</b></p>
+ <div class="score"><span class="up">Aşama 1<b id="aScore"></b></span><span class="second">Miks 1×<b id="mScore"></b></span><span><small>Gün</small><b id="progress"></b></span></div>
  <svg class="plot" id="racePlot" role="img" aria-label="Bileşik getiri yarışı"></svg>
  <input aria-label="Yarış günü" type="range" min="0" max="42" step="1" id="seek">
  ${playControls("race", "Oynat")}
- <p class="figfoot">Kesikli önizleme · Gerçek günlük kapanışlar · 12 bp tek yön maliyet · 42 gün başında getiriler sıfırlanır. Vadeli fiyat yerine spot kapanış vekili kullanılır. 15 dk bekçi ve emir alt sınırı bu tekrara dahil değildir.</p>`,
+ <p class="figfoot">Kesikli önizleme · Gerçek günlük kapanışlar · ${cost ? 24 : 12} bp tek yön maliyet · 42 gün başında getiriler sıfırlanır. Vadeli fiyat yerine spot kapanış vekili kullanılır. 15 dk bekçi ve emir alt sınırı bu tekrara dahil değildir.</p>`,
       '<select id="window" aria-label="42 günlük pencere">' +
         options +
         "</select>",
@@ -214,6 +216,7 @@ function drawCrash() {
   );
   $("#hit").setAttribute("cx", x);
   $("#hit").setAttribute("cy", y);
+  if (hit && !$("#crash").classList.contains("tripped")) beep(185);
   $("#crash").classList.toggle("tripped", hit);
   document
     .querySelectorAll(".trio strong")
