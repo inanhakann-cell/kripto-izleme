@@ -509,6 +509,7 @@ body{padding-bottom:26px}.jk{bottom:38px}
 </header>
 
 <main class="kap">
+  <div class="terazi" id="miks-line" hidden></div>
   <div class="uyari" id="uyari"></div>
   <div class="liderler" id="liderler" hidden aria-label="Günün liderleri"></div>
   <div class="terazi" id="terazi" hidden aria-label="Net maruziyet"></div>
@@ -642,10 +643,25 @@ function metrikler(gun) {
 }
 
 // ---------- veri ----------
+function miksGoster(m) {
+  const line = document.getElementById("miks-line");
+  if (!line) return;
+  line.hidden = true;
+  line.textContent = "";
+  if (!m?.tarih || !m.gates || !Number.isFinite(m.gates.gun)) return;
+  const net = Number.isFinite(m.net_getiri)
+    ? m.net_getiri.toLocaleString("tr-TR", {style: "percent", minimumFractionDigits: 2})
+    : "geçici";
+  line.textContent = "Miks 1× · " + m.tarih + " · Net " + net + " · Havuz " + m.sigorta
+    + " · Kayma " + m.uyari + " · WS " + m.ws + " · " + m.gates.gun + " gün · " + (m.komisyon || "");
+  line.hidden = false;
+}
 async function durumGetir() {
   const r = await fetch("durum.json?t=" + Date.now(), {cache: "no-store"});
   if (!r.ok) throw new Error("durum.json " + r.status);
-  return r.json();
+  const durum = await r.json();
+  miksGoster(durum?.miks);
+  return durum;
 }
 async function sonKosuGetir(d) {
   try {
