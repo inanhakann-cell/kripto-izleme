@@ -1,0 +1,322 @@
+html:not(.light) {
+  --bg: #070c10;
+  --card: #0d151b;
+  --edge: #1b2a32;
+  --well: #131f27;
+  --up: #50e4ad;
+  --down: #ff7285;
+  --mut: #9eafb9;
+}
+html {
+  --aqua: #46d7c3;
+  --mesh: color-mix(in srgb, var(--aqua) 15%, var(--card));
+}
+html.light {
+  --aqua: #007965;
+}
+body {
+  font-variant-numeric: tabular-nums;
+}
+header .brand svg {
+  color: var(--aqua);
+}
+.title {
+  margin: 18px 0;
+}
+.title h1 {
+  font-size: 22px;
+  letter-spacing: -0.03em;
+}
+.balance .large {
+  letter-spacing: -0.045em;
+}
+.scope,
+.station {
+  min-width: 0;
+}
+.scope {
+  padding: 0 5px 4px;
+}
+.tape,
+.tape > div,
+.tape button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tape strong {
+  white-space: nowrap;
+  color: var(--mut);
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+.tape > div {
+  overflow: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+  mask-image: linear-gradient(to right, #000 94%, transparent);
+}
+.tape button {
+  white-space: nowrap;
+  scroll-snap-align: start;
+  padding: 8px;
+  background: var(--card);
+  font-size: 12px;
+  gap: 6px;
+}
+.tape i {
+  width: 9px;
+  height: 9px;
+  border: 2px solid currentColor;
+  border-radius: 100%;
+}
+.bias {
+  margin: 10px 0 7px;
+  border-radius: 4px;
+  height: 4px;
+  background: var(--down);
+  overflow: hidden;
+}
+.bias i {
+  display: block;
+  background: var(--up);
+  height: 100%;
+}
+.station {
+  border-color: color-mix(in srgb, var(--aqua) 30%, var(--edge));
+  background: linear-gradient(155deg, var(--card), var(--bg));
+  overflow: hidden;
+}
+.station h2 {
+  font-size: 13px;
+  letter-spacing: 0.07em;
+}
+.orbitNav {
+  margin: 12px 0 4px;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.orbitNav button,
+#notes {
+  font-size: 12px;
+  min-height: 36px;
+  padding: 6px 10px;
+}
+.orbitNav .active {
+  color: var(--aqua);
+  outline: 1px solid var(--aqua);
+}
+#brief {
+  background: var(--well);
+  border-radius: 7px;
+}
+#orbital {
+  background:
+    radial-gradient(circle at center, var(--mesh), transparent 56%),
+    radial-gradient(var(--edge) 0.65px, transparent 1px) center/15px 15px;
+}
+.orb {
+  display: block;
+  width: 100%;
+  max-height: 404px;
+  color: var(--aqua);
+  margin: auto;
+}
+.orb .reticle {
+  fill: none;
+  stroke: var(--aqua);
+  stroke-opacity: 0.19;
+  stroke-width: 0.6;
+  stroke-dasharray: 2 4;
+}
+.beam {
+  fill: var(--aqua);
+  opacity: 0.08;
+  transform-origin: 200px 135px;
+  animation: scan 13s linear infinite;
+}
+@keyframes scan {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.links path {
+  fill: none;
+  stroke: currentColor;
+  stroke-opacity: 0.55;
+  stroke-dasharray: 4 5;
+  animation: send 1.4s linear infinite;
+}
+@keyframes send {
+  to {
+    stroke-dashoffset: 18;
+  }
+}
+.orb text {
+  font: 600 10px system-ui;
+  text-anchor: middle;
+  fill: var(--ink);
+  pointer-events: none;
+}
+.orb .read {
+  fill: currentColor;
+  font:
+    600 10px ui-monospace,
+    monospace;
+}
+.orb .port,
+.hub {
+  stroke: currentColor;
+  fill: var(--card);
+  stroke-width: 1.2;
+}
+.orb .marks {
+  stroke: currentColor;
+  stroke-dasharray: 1 2;
+  stroke-width: 3;
+  fill: none;
+}
+.orb [role="button"] {
+  cursor: pointer;
+}
+.orb [role="button"]:is(:hover, :focus) circle:last-of-type {
+  stroke-width: 2;
+  stroke: var(--ink);
+}
+.station[data-step] .links path {
+  animation-duration: 0.45s;
+  stroke-width: 2;
+}
+.station[data-step="2"] .port,
+.station[data-step="4"] .hub {
+  stroke-width: 3;
+}
+#readout,
+#briefText {
+  background: var(--well);
+  font-size: 13px;
+  line-height: 1.55;
+  padding: 10px 13px;
+  border-radius: 8px;
+}
+#readout {
+  border-left: 2px solid var(--aqua);
+}
+.pilot {
+  display: grid;
+  justify-items: center;
+  justify-content: center;
+  margin: 18px 0 3px;
+  position: relative;
+}
+.pilot:before {
+  content: "";
+  position: absolute;
+  top: 19px;
+  width: 185px;
+  height: 6px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--aqua) 0 1px,
+    transparent 1px 4px
+  );
+  opacity: 0.45;
+  mask-image: radial-gradient(ellipse, black, transparent);
+}
+#voice {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  position: relative;
+  background: radial-gradient(
+    circle at 32% 26%,
+    #edfffa,
+    #65efd0 21%,
+    #119681 62%,
+    #095d56
+  );
+  border: 1px solid #53dcc0;
+  box-shadow: 0 0 0 5px var(--mesh);
+  animation: breathe 3s ease-in-out infinite;
+}
+@keyframes breathe {
+  50% {
+    box-shadow: 0 0 0 9px var(--mesh);
+  }
+}
+#notes {
+  color: var(--mut);
+}
+.market {
+  border-top: 1px solid var(--edge);
+  padding-top: 10px;
+  font: 11px monospace;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+@media (max-width: 700px) {
+  .title {
+    margin: 10px 0;
+  }
+  .title h1 {
+    font-size: 16px;
+  }
+  .title #time {
+    font-size: 10px;
+  }
+  .stack,
+  .grid {
+    gap: 11px;
+  }
+  .grid > .stack:first-child > .pair:has(.balance) {
+    display: flex;
+    overflow: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    gap: 8px;
+  }
+  .balance {
+    flex: 0 0 94%;
+    scroll-snap-align: start;
+    padding: 13px;
+  }
+  .station {
+    padding: 12px;
+  }
+  .orbitNav button {
+    font-size: 11px;
+    padding: 6px 8px;
+  }
+  .station h2 {
+    font-size: 11px;
+  }
+  .station small {
+    font-size: 10px;
+  }
+  #orbital {
+    margin: 0 -8px;
+  }
+  .market {
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orb *,
+  #voice {
+    animation: none;
+  }
+}
+#flip {
+  display: none;
+}
+@media (max-width: 700px) {
+  #flip {
+    display: block;
+    justify-self: end;
+    color: var(--aqua);
+    font-size: 12px;
+    min-height: 32px;
+    background: var(--well);
+    margin-top: -6px;
+  }
+}

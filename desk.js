@@ -44,7 +44,7 @@ const icon = (d) =>
   '"/></svg>';
 const tabs = ["Genel bakış", "Pozisyonlar", "Güvenlik", "Simülasyon"],
   titles = [
-    "Portföy özeti",
+    "Uçuş paneli",
     "Açık pozisyonlar",
     "Risk ve yürütme",
     "Simülasyon kokpiti",
@@ -546,6 +546,8 @@ function simulation() {
   );
 }
 function render() {
+  clearInterval(orbitTimer);
+  orbitTimer = null;
   $("h1").textContent = titles[tab];
   $("nav").innerHTML = tabs
     .map(
@@ -617,6 +619,9 @@ function render() {
     balance(false) +
     balance(true) +
     "</div>" +
+    '<button id="flip">Aşama 1 ↔ Miks 1×</button>' +
+    tracking() +
+    orbital() +
     (m ? card("Karar radarı", radar()) : "") +
     card(
       "Birikimli net getiri",
@@ -654,6 +659,8 @@ function render() {
     "</div></div>";
   chart();
   tickClock();
+  streamDesk();
+  feedStatus();
   detail();
 }
 function theme(light) {

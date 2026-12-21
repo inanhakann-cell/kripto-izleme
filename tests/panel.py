@@ -14,6 +14,7 @@ url=f"http://127.0.0.1:{server.server_port}/"
 with sync_playwright() as runner:
     browser=runner.chromium.launch(executable_path=os.getenv("CHROMIUM"))
     page=browser.new_page()
+    page.add_init_script("window.WebSocket = class {constructor(){throw Error('offline')}}")
     errors=[]
     page.on("pageerror",lambda e:errors.append(str(e)))
     page.route("https://**/*",lambda r:r.abort())
