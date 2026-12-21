@@ -92,7 +92,7 @@ const updateTime = () => {
       ? "Son veri yayını · " + clocks(published)
       : "Kayıt ölçümü · " + clocks(Date.parse(data?.kaydedici?.olcum));
 };
-const wait = "İlk gece kararı (00:00 UTC) bekleniyor";
+const wait = "Miks özeti henüz yayımlanmadı.";
 const row = (key, val, cls = "") =>
   '<div class="row"><span>' +
   key +
@@ -181,11 +181,7 @@ function balance(isMix) {
     '<article class="balance">' +
     title +
     (isMix && !m
-      ? '<div class="value"><span class="large second">—</span>' +
-        tag("Beklemede") +
-        "</div><p>" +
-        wait +
-        "</p>"
+      ? radar()
       : '<div class="value"><b class="large">' +
         usd(total) +
         '</b><b class="pill ' +
@@ -449,19 +445,13 @@ function security() {
       m && m.sigorta !== "normal" ? "down" : "",
     ) +
       row("Portföy düşüşü", pct(m?.dusus), tone(m?.dusus)) +
-      row("Havuz eşiğine mesafe", m?.sigorta === "çıkış" ? "Tetiklendi" : "—") +
-      '<div class="track" style="border-right:3px solid var(--down)"></div><div class="between"><small>Zirve</small><small class="down">−%20 · Kapanış</small></div><p class="note">Havuz zirvesi ve soğuma başlangıcı yayımlanmıyor. Portföy düşüşü bu hesapta kullanılamaz. Kapanıştan 14 tam gün sonra ilk uygun UTC ay başında dönüş mümkündür.</p>',
+      poolText(),
     tag("15 dk"),
   );
   const slip = card(
     "30 günlük kayma",
-    '<b class="large ' +
-      c +
-      '">' +
-      num(bp) +
-      " bp</b>" +
-      bar(bp, 32, c) +
-      '<div class="between"><small>0 bp</small><small class="warn">24 bp · Uyarı</small><small class="down">32 bp · Duruş</small></div><p class="note">En az 100 ana emir ve 10 işlem günü gerekir. Uyarı üç, duruş iki ardışık onayla oluşur. Dönüş için yedi uygun gölge günü ve manuel onay gerekir.</p>' +
+    dial("cost") +
+      '<p class="note">24 bp üç günlük onayla uyarı, 32 bp iki günlük onayla duruş. 30 günlük pencere için en az 100 ana emir ve 10 işlem günü gerekir.</p>' +
       row("Ertelenen emirler", pct(m?.ertelenen_oran)) +
       row(
         "Yetersiz derinlik",
@@ -510,60 +500,13 @@ function health() {
       ),
   );
 }
-function stress() {
-  const hit = shock >= 20;
-  return (
-    '<div class="between"><span>Havuz düşüşü</span><b class="large ' +
-    (hit ? "down" : "") +
-    '">−%' +
-    shock +
-    '</b></div><input aria-label="Havuz düşüşü" type="range" min="5" max="35" value="' +
-    shock +
-    '"><div class="between"><small>−%5</small><small class="down">−%20 · Eşik</small><small>−%35</small></div><div id="scenario"></div>'
-  );
-}
-function scenario() {
-  const hit = shock >= 20;
-  $("#scenario").innerHTML =
-    row(
-      "Üç vadeli kol",
-      hit ? "Tam çıkış denenir" : 20 - shock + " puan kaldı",
-      hit ? "down" : "",
-    ) +
-    row("Spot BTC", "Ayrı kalır") +
-    row("Soğuma", hit ? "Çıkıştan sonra 14 gün" : "Başlamadı") +
-    '<p class="note">Bu senaryo vadeli havuzun zirveden kaybını kullanır. Piyasa fiyatındaki düşüş tek başına havuz kaybını belirlemez. Kontrol 15 dakikada bir yapılır. Gerçekleşen zarar %20’yi aşabilir.</p>';
-}
 function simulation() {
-  if (!sim)
-    return "<p>Denetim dosyası bekleniyor. Bağlantınızı kontrol edin.</p>";
-  const values = sim.sermaye[capital];
+  if (!sim || !lab) return "<p>Denetim arşivi yükleniyor…</p>";
   return (
+    replay() +
     '<div class="pair">' +
-    card(
-      "5 USDT alt sınırı",
-      "<p>Net vadeli defter · %50 dengeleme</p>" +
-        seg(
-          "cap",
-          ["1.000 $", "2.500 $", "10.000 $"],
-          [1000, 2500, 10000].indexOf(capital),
-          "pick",
-        ) +
-        sim.donem
-          .map(
-            (t, i) =>
-              '<div class="arm"><small>' +
-              t +
-              "</small>" +
-              row("Ertelenen tutar", "%" + num(values[i * 2 + 1]), "warn") +
-              bar(values[i * 2 + 1], 100, "warn") +
-              row("Ertelenen emir adedi", "%" + num(values[i * 2])) +
-              "</div>",
-          )
-          .join("") +
-        '<p class="note">Sabit sermaye ile ölçülen günlük talepler. Tekrarlanan ertelemeler dahildir. Bu oranlar kâr kaybını göstermez.</p>',
-    ) +
-    card("Havuz stres testi", stress(), tag("Senaryo")) +
+    crashCard() +
+    filterCard() +
     "</div>" +
     card(
       "Geçmiş performans",
@@ -620,16 +563,25 @@ function render() {
       ? "Mart 2020 – Kasım 2026 · Canlı defterden bağımsız"
       : "Kayıt ölçümü · " + clocks(Date.parse(data?.kaydedici?.olcum));
   updateTime();
+  $("#state").className =
+    "badge " + (tab === 3 || offline ? "warn" : data ? "up" : "");
   $("#state").innerHTML =
-    '<i class="dot ' +
-    (offline ? "warn" : "") +
-    '"></i>' +
-    (tab === 3 ? "Tarihsel veri" : offline ? "Son kayıt" : "Sanal portföy");
+    tab === 3
+      ? "SİMÜLASYON"
+      : offline
+        ? "ÇEVRİMDIŞI · SON KAYIT"
+        : data
+          ? '<i class="pulse"></i> CANLI · SANAL DEFTER'
+          : "BAĞLANIYOR";
   const box = $("#app");
   box.className = "stack";
   if (tab === 3) {
     box.innerHTML = simulation();
-    if (sim) scenario();
+    if (sim && lab) {
+      drawRace();
+      drawCrash();
+      labels();
+    }
     return;
   }
   if (!data) {
@@ -648,15 +600,9 @@ function render() {
       book() +
       '<div class="stack">' +
       arms() +
-      card(
-        "Miks · %50 kısmi dengeleme",
-        '<p>Net vadeli hedef ile mevcut pozisyon arasındaki farkın yarısı uygulanır. Spot tam dengelenir.</p><p class="note">' +
-          (m
-            ? "Miks kol ağırlıkları ve son dengeleme farkı yayımlanmıyor."
-            : wait) +
-          "</p>",
-      ) +
+      flow() +
       "</div></div>";
+    detail();
     return;
   }
   const g = days.at(-1);
@@ -665,6 +611,7 @@ function render() {
     balance(false) +
     balance(true) +
     "</div>" +
+    (m ? card("Karar radarı", radar()) : "") +
     card(
       "Birikimli net getiri",
       '<div class="legend"><span><i class="up"></i>Aşama 1</span><span><i class="second" style="border-top-style:dashed"></i>Miks 1×' +
@@ -674,6 +621,7 @@ function render() {
         "</p>",
       seg("range", ["Tümü", "30 G", "7 G"], range),
     ) +
+    flow() +
     card(
       "Son günlük karar",
       row(
@@ -692,11 +640,14 @@ function render() {
       tag(esc(g?.tarih)),
     ) +
     '</div><div class="stack side">' +
+    instruments() +
     arms() +
     gates() +
     health() +
     "</div></div>";
   chart();
+  tickClock();
+  detail();
 }
 function theme(light) {
   document.documentElement.classList.toggle("light", light);
@@ -720,23 +671,17 @@ document.addEventListener("click", (e) => {
   if (!b) return;
   const d = b.dataset;
   if ("tab" in d) {
+    pauseLab();
     tab = +d.tab;
     scrollTo(0, 0);
   } else if ("side" in d) side = +d.side;
-  else if ("cap" in d) capital = [1000, 2500, 10000][d.cap];
+  else if ("cap" in d) return selectCap(+d.cap);
   else if ("cost" in d) cost = +d.cost;
   else if ("range" in d) range = +d.range;
   else return;
   render();
 });
 document.addEventListener("input", (e) => {
-  if (e.target.type === "range") {
-    shock = +e.target.value;
-    const n = e.target.previousElementSibling.lastChild;
-    n.textContent = "−%" + shock;
-    n.className = "large " + (shock >= 20 ? "down" : "");
-    scenario();
-  }
   if (e.target.type === "search") {
     query = e.target.value;
     $("#rows").innerHTML = positions();
@@ -843,8 +788,9 @@ if (Array.isArray(cache?.gunler)) {
   snapshot(cache);
   offline = true;
 }
-json("denetim.json")
-  .then((x) => {
+Promise.all([json("denetim.json"), json("lab.json")])
+  .then(([x, l]) => {
+    lab = l;
     sim = x;
     if (tab === 3) render();
   })
