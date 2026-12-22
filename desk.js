@@ -93,7 +93,8 @@ let data,
 const updateTime = () => {
   if (tab !== 3)
     $("#time").textContent =
-      "Son veri: " + clocks(published ?? Date.parse(data?.kaydedici?.olcum)) +
+      "Son veri: " +
+      clocks(published ?? Date.parse(data?.kaydedici?.olcum)) +
       (tab === 0 ? ". Gün içi alarmlar Telegram'a gelir." : "");
   verdict();
 };
@@ -204,16 +205,20 @@ function issues() {
   const k = data?.kaydedici,
     at = published ?? Date.parse(k?.olcum),
     list = [];
-  if (offline) list.push("Panel güncel veriyi alamadı, son kayıt gösteriliyor.");
+  if (offline)
+    list.push("Panel güncel veriyi alamadı, son kayıt gösteriliyor.");
   if (!ok(at) || Date.now() - at > 26 * 3600000)
     list.push("Gece verisi gecikti. Son kayıt: " + clocks(at) + ".");
   if (k?.durum !== "aktif") list.push("Veri kaydedici aktif görünmüyor.");
   if (!m) list.push(wait);
   else {
     if (m.sigorta !== "normal") list.push("Miks sigortası: " + m.sigorta + ".");
-    if (m.uyari !== "normal") list.push("Miks kayma koruması: " + m.uyari + ".");
-    if (m.hata_sayisi !== 0) list.push("Miks hata sayısı: " + (m.hata_sayisi ?? "bilinmiyor") + ".");
-    if (m.ws !== "iyi") list.push("Miks canlı veri bağlantısı: " + (m.ws ?? "bilinmiyor") + ".");
+    if (m.uyari !== "normal")
+      list.push("Miks kayma koruması: " + m.uyari + ".");
+    if (m.hata_sayisi !== 0)
+      list.push("Miks hata sayısı: " + (m.hata_sayisi ?? "bilinmiyor") + ".");
+    if (m.ws !== "iyi")
+      list.push("Miks canlı veri bağlantısı: " + (m.ws ?? "bilinmiyor") + ".");
   }
   if (days.at(-1)?.kilit?.stabil) list.push("Stabil coin kilidi devrede.");
   return list;
@@ -226,8 +231,7 @@ function verdict() {
     : "Gece kaydında sorun yok";
   $("h1").className = list.length ? "warn" : "";
   const box = $("#issues");
-  if (box)
-    box.innerHTML = list.map((x) => "<li>" + esc(x) + "</li>").join("");
+  if (box) box.innerHTML = list.map((x) => "<li>" + esc(x) + "</li>").join("");
 }
 function trial() {
   const n = m?.gates?.gun,
@@ -244,46 +248,15 @@ function trial() {
       "</div><p>" +
       (ok(n)
         ? n < 42
-          ? "42 başarılı günün " + n + " tanesi tamam, " + (42 - n) + " gün kaldı."
+          ? "42 başarılı günün " +
+            n +
+            " tanesi tamam, " +
+            (42 - n) +
+            " gün kaldı."
           : "42 günlük deneme tamamlandı."
         : wait) +
       " Gerçek parayı değerlendirmek için 180 gün gerekir; geçiş otomatik olmaz.</p>",
     '<b class="big">' + (ok(n) ? n : "—") + " / 42</b>",
-  );
-}
-function book5() {
-  const list = positionsNow();
-  if (!list.length) return card("Pozisyonlar", "<p>Açık pozisyon yok.</p>");
-  const long = list.reduce((n, [, w]) => n + Math.max(w, 0), 0),
-    short = list.reduce((n, [, w]) => n + Math.max(-w, 0), 0),
-    top = Math.abs(list[0][1]);
-  return card(
-    "Aşama 1 pozisyonları",
-    '<div class="bias"><i style="width:' +
-      (100 * long) / (long + short) +
-      '%"></i></div><div class="between ends"><span>Yükseliş <b class="up">' +
-      pct(long) +
-      '</b></span><span>Düşüş <b class="down">' +
-      pct(short) +
-      "</b></span></div>" +
-      list
-        .slice(0, 5)
-        .map(
-          ([k, w]) =>
-            '<div class="line"><span>' +
-            esc(k) +
-            "</span>" +
-            split(w, top) +
-            '<b class="' +
-            tone(w) +
-            '">' +
-            pct(w, true) +
-            "</b></div>",
-        )
-        .join("") +
-      '<button class="wide" data-tab="1">' +
-      list.length +
-      " pozisyonun tümünü gör</button>",
   );
 }
 const split = (v, max) => {
@@ -458,6 +431,7 @@ function arms() {
     list = Object.entries(names).map(([k, n]) => {
       const w = data.agirlik?.[k];
       return {
+        k,
         n,
         v: last?.kol_kz?.[k],
         gross: w
@@ -473,10 +447,12 @@ function arms() {
     list
       .map(
         (x) =>
-          '<div class="line wide-name"><span>' +
+          '<div class="line wide-name" data-arm="' +
+          x.k +
+          '"><span>' +
           x.n +
           "<small>" +
-          (x.gross === 0 ? "Pozisyon yok" : "Sermaye " + pct(x.gross)) +
+          (x.gross === 0 ? "Pozisyon yok" : "Dün " + pct(x.v, true)) +
           "</small></span>" +
           split(x.v, top) +
           '<b class="' +
@@ -486,12 +462,14 @@ function arms() {
           "</b></div>",
       )
       .join("") +
-      '<p class="figfoot">Portföyün günlük sonucu bu dördünün ortalamasıdır: <b class="' +
+      '<p class="figfoot" id="armFoot">' +
+      date(stamp(last?.tarih)) +
+      ' sonucu, dördünün ortalaması: <b class="' +
       tone(last?.portfoy_kz) +
       '">' +
       pct(last?.portfoy_kz, true) +
       "</b></p>",
-    "<small>Aşama 1, " + date(stamp(last?.tarih)) + "</small>",
+    "<small>Aşama 1</small>",
   );
 }
 function gates() {
@@ -521,8 +499,8 @@ function gates() {
   );
 }
 function positions() {
-  const p = days.at(-1)?.poz || {},
-    old = days.at(-2)?.poz,
+  const p = Live.book(),
+    old = days.at(-1)?.poz,
     top = Math.max(0, ...Object.values(p).filter(ok).map(Math.abs));
   return (
     Object.entries(p)
@@ -541,7 +519,9 @@ function positions() {
           esc(k) +
           "<small>" +
           (v > 0 ? "Uzun" : "Kısa") +
-          "</small></span>" +
+          '<br><b data-live="' +
+          esc(k) +
+          '"></b></small></span>' +
           split(v, top) +
           '<b class="' +
           tone(v) +
@@ -705,8 +685,7 @@ function render() {
       ? "Mart 2020 – Kasım 2026 · Canlı defterden bağımsız"
       : "Kayıt ölçümü · " + clocks(Date.parse(data?.kaydedici?.olcum));
   updateTime();
-  $("#state").className =
-    "badge " + (tab === 3 || offline ? "warn" : "");
+  $("#state").className = "badge " + (tab === 3 || offline ? "warn" : "");
   $("#state").innerHTML =
     tab === 3
       ? "Simülasyon"
@@ -717,6 +696,7 @@ function render() {
           : "Bağlanıyor";
   const box = $("#app");
   box.className = "stack";
+  document.body.dataset.tab = tab;
   if (tab === 3) {
     box.innerHTML = simulation();
     if (sim && lab) {
@@ -748,15 +728,20 @@ function render() {
       arms() +
       flow() +
       "</div></div>";
+    Live.refresh();
     detail();
     return;
   }
   const g = days.at(-1);
   box.innerHTML =
-    '<ul id="issues"></ul><div class="grid"><div class="stack"><div class="ledger">' +
+    '<ul id="issues"></ul><div class="deck"><div class="ledger">' +
     balance(false) +
     balance(true) +
     "</div>" +
+    Live.jarvisBar() +
+    Live.scene() +
+    Live.race() +
+    '</div><div class="grid"><div class="stack">' +
     card(
       "Başlangıçtan bugüne",
       '<div class="legend"><span><i></i>Aşama 1</span><span class="second"><i style="border-top-style:dashed"></i>Miks 1×' +
@@ -765,10 +750,9 @@ function render() {
       seg("range", ["Tümü", "30 gün", "7 gün"], range),
     ) +
     trial() +
-    guard() +
     '</div><div class="stack side">' +
     arms() +
-    book5() +
+    guard() +
     '</div></div><details id="more"' +
     (more ? " open" : "") +
     "><summary>Teknik ayrıntılar" +
@@ -803,7 +787,7 @@ function render() {
   verdict();
   chart();
   tickClock();
-  streamDesk();
+  Live.mount();
   feedStatus();
   detail();
 }
@@ -813,6 +797,7 @@ function theme(light) {
     ? "#ffffff"
     : "#141412";
   save("desk-light", light);
+  Live.palette();
   $("#theme").innerHTML = icon(
     light
       ? "M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"
@@ -843,6 +828,7 @@ document.addEventListener("input", (e) => {
   if (e.target.type === "search") {
     query = e.target.value;
     $("#rows").innerHTML = positions();
+    Live.refresh();
   }
 });
 let frame;
@@ -930,6 +916,7 @@ async function reload(force = false) {
       snapshot(d);
       save("desk-last", d);
       if (tab !== 3) render();
+      Live.prices();
       historyLoad();
     }
   } catch {
@@ -955,6 +942,7 @@ Promise.all([json("denetim.json"), json("lab.json")])
     if (tab === 3) render();
   })
   .catch(() => {});
+Live.start();
 reload();
 render();
 setInterval(() => {

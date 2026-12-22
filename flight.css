@@ -159,7 +159,7 @@ button:active {
 }
 @keyframes drift {
   to {
-    fill-opacity: .22;
+    fill-opacity: 0.22;
   }
 }
 #race,
@@ -181,7 +181,9 @@ button:active {
     transition: none !important;
   }
 }
-.cloud{max-height:460px}
+.cloud {
+  max-height: 460px;
+}
 
 /* Sade görünüm: yeşil/kırmızı yalnız kazanç/kayıp, mavi yalnız Miks ve seçili öğe */
 html:not(.light) {
@@ -550,4 +552,334 @@ article {
 }
 html.light .seg .active {
   background: var(--card);
+}
+
+/* Canlı sahne ve Jarvis */
+.deck {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 2.15fr) minmax(325px, 1fr);
+  grid-template-areas: "scene books" "scene jarvis" "scene race";
+  grid-template-rows: auto auto 1fr;
+}
+.deck .ledger {
+  grid-area: books;
+  grid-template-columns: 1fr;
+}
+.deck .ledger .balance {
+  padding: 18px 20px;
+  gap: 8px;
+}
+.deck .balance .large {
+  font-size: 30px;
+}
+.deck > article {
+  grid-area: race;
+}
+.scene {
+  grid-area: scene;
+  background: var(--card);
+  border-radius: 14px;
+  padding: 20px 22px 16px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.now {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.now > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 12px;
+}
+.mode {
+  width: 100%;
+  font-size: 14px;
+  color: var(--mut);
+}
+.mode.on:before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--second);
+  animation: beat 1.6s ease-out infinite;
+}
+.mode.again {
+  color: var(--second);
+}
+@keyframes beat {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--second) 60%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 9px transparent;
+  }
+}
+.live {
+  font-size: clamp(40px, 5vw, 64px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+.live.flash {
+  animation: flash 0.7s ease-out;
+}
+@keyframes flash {
+  from {
+    filter: brightness(1.6);
+    transform: translateY(-3px);
+  }
+}
+.livePct {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--mut);
+}
+#play {
+  background: var(--well);
+  color: var(--ink);
+  min-height: 44px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+#play:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#sea {
+  width: calc(100% + 44px);
+  margin-inline: -22px;
+  flex: 1;
+  min-height: 330px;
+  margin-block: 10px 4px;
+  touch-action: pan-y;
+  display: block;
+}
+#pickLine {
+  min-height: 44px;
+  font-size: 14px;
+  color: var(--ink);
+}
+#dayLine {
+  width: 100%;
+  height: 76px;
+  touch-action: pan-y;
+  cursor: ew-resize;
+  display: block;
+}
+.jbar {
+  grid-area: jarvis;
+  background: var(--card);
+  border-radius: 14px;
+  padding: 12px 16px 12px 12px;
+  text-align: left;
+  gap: 12px;
+  width: 100%;
+  min-height: 78px;
+}
+.jbar > span {
+  flex: 1;
+  min-width: 0;
+  color: var(--ink);
+}
+.jbar strong {
+  display: block;
+  font-size: 15px;
+}
+.jbar > svg {
+  width: 24px;
+  height: 24px;
+  color: var(--second);
+}
+#jline {
+  display: block;
+  min-height: 60px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+}
+canvas.orbit-j {
+  width: 54px;
+  height: 54px;
+  flex: none;
+}
+.tools .jtop {
+  padding: 3px;
+}
+.jtop canvas.orbit-j {
+  width: 38px;
+  height: 38px;
+}
+body[data-tab="0"] .jtop {
+  display: none;
+}
+#race5 .line {
+  width: 100%;
+  padding: 0;
+  background: none;
+  color: var(--ink);
+  min-height: 46px;
+  grid-template-columns: 74px 1fr 78px;
+  text-align: left;
+  border-radius: 0;
+}
+#race5 .line:hover {
+  background: var(--well);
+}
+.line [data-live] {
+  font-weight: 500;
+  white-space: nowrap;
+}
+.line.pos:has([data-live]) {
+  grid-template-columns: 116px 1fr 82px;
+}
+#jarvis {
+  position: fixed;
+  z-index: 30;
+  right: 22px;
+  bottom: 22px;
+  width: 390px;
+  max-height: min(640px, calc(100dvh - 44px));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 18px 50px rgb(0 0 0 / 35%);
+}
+#jarvis[hidden] {
+  display: none;
+}
+#jlog {
+  overflow-y: auto;
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#jlog p {
+  padding: 9px 13px;
+  border-radius: 14px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--well);
+  align-self: flex-start;
+  max-width: 88%;
+  overflow-wrap: anywhere;
+}
+#jlog .me {
+  align-self: flex-end;
+  background: var(--second);
+  color: var(--bg);
+}
+html.light #jlog .me {
+  color: #fff;
+}
+.chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.chips button,
+.jtools button {
+  background: var(--well);
+  color: var(--ink);
+  white-space: nowrap;
+  min-height: 40px;
+}
+#jarvis form {
+  display: flex;
+  gap: 6px;
+}
+#jtext {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  padding: 10px 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+#jarvis form button {
+  background: var(--well);
+  color: var(--ink);
+  min-width: 44px;
+  justify-content: center;
+}
+#jarvis #jmic.on {
+  background: var(--down);
+  color: var(--bg);
+}
+@media (max-width: 950px) {
+  .deck {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "books" "jarvis" "scene" "race";
+    grid-template-rows: none;
+  }
+  .deck .ledger {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 740px) {
+  .deck {
+    gap: 12px;
+  }
+  .deck .ledger {
+    grid-template-columns: 1fr;
+  }
+  .deck .ledger .balance {
+    padding: 14px 18px;
+    gap: 2px 12px;
+  }
+  .deck .balance .large {
+    font-size: 27px;
+  }
+  .jbar {
+    padding: 8px 14px 8px 8px;
+  }
+  .scene {
+    padding: 16px 16px 12px;
+  }
+  #sea {
+    width: calc(100% + 32px);
+    margin-inline: -16px;
+    min-height: 310px;
+    height: 310px;
+    flex: none;
+  }
+  #jarvis {
+    inset: auto 0 0;
+    width: auto;
+    max-height: 82dvh;
+    border-radius: 14px 14px 0 0;
+    border-width: 1px 0 0;
+    padding-bottom: calc(14px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 350px) {
+  .deck .balance .large {
+    font-size: 22px;
+  }
+  #play {
+    padding: 9px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mode.on:before,
+  .live.flash {
+    animation: none;
+  }
 }

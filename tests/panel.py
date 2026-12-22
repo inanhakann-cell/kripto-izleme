@@ -31,8 +31,8 @@ with sync_playwright() as runner:
             body=page.locator("body").inner_text()
             assert not any(x in body for x in ["NaN","undefined","Infinity"])
             if i==1:
-                page.locator("input").fill("BTC")
-                page.locator("input").fill("")
+                page.locator("input[type=search]").fill("BTC")
+                page.locator("input[type=search]").fill("")
         for n,expected in enumerate(["38,60","11,48","2,94","0,82"]):
             page.locator("[data-cap]").nth(n).click()
             assert expected in page.locator("body").inner_text()

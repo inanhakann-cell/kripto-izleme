@@ -111,7 +111,7 @@ function depthDraw(action) {
     );
 }
 function universe() {
-  const items = Object.entries((tab === 3 ? lab.map : days.at(-1))?.poz || {})
+  const items = Object.entries(tab === 3 ? lab.map.poz : Live.book())
     .filter(([k, v]) => ok(v) && v && /^[A-Z0-9]{1,24}$/.test(k))
     .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
   const max = Math.abs(items[0]?.[1] || 1);
@@ -122,7 +122,7 @@ function universe() {
     40 + (i % cols) * 80 + (Math.floor(i / 5) % 2 ? 12 : 0),
     40 + Math.floor(i / cols) * 74,
   ];
-  return `<div id="net">${card("Coin ağı", `<p class="figfoot">Aşama 1 · ${esc(tab === 3 ? lab.map.tarih : days.at(-1)?.tarih)} · net ağırlık &nbsp; <span class="up">Uzun</span> / <span class="down">Kısa</span> · Gri düğümler Miks dışlama kuralıdır.</p><svg class="cloud" viewBox="0 0 412 ${rows * 74 + 8}">${items.map(([k, v], i) => `<path d="M${point(i)} L${point(i % cols ? i - 1 : i)} M${point(i)} L${point(Math.max(0, i - cols))}" stroke="var(--edge)"/>`).join("")}${items.map(([k, v], i) => `<g data-symbol="${k}" data-disabled="${v === null}" role="button" tabindex="0" aria-label="${k}" transform="translate(${point(i)})" class="${tone(v)}"><circle r="${v === null ? 23 : 16 + 19 * Math.sqrt(Math.abs(v) / max)}" style="animation-delay:-${i * 0.33}s"/><text text-anchor="middle" y="4" font-size="${Math.min(11, 57 / k.length)}">${k}</text></g>`).join("")}</svg><div id="coin" class="note" aria-live="polite">${tab === 3 ? "Arşivdeki kol katkılarını görmek için bir düğüm seçin. Güncel piyasa için Pozisyonlar sekmesine geçin." : "Bir düğüm seçin · Fonlama ve ilk 20 satış kademesi seçim anında Binance USDⓈ-M üzerinden okunur."}</div>`, tab === 3 ? labTag() : tag(offline ? "SON KAYIT" : "CANLI"))}</div>`;
+  return `<div id="net">${card("Coin ağı", `<p class="figfoot">Aşama 1 · ${esc(tab === 3 ? lab.map.tarih : "güncel karar")} · net ağırlık &nbsp; <span class="up">Uzun</span> / <span class="down">Kısa</span> · Gri düğümler Miks dışlama kuralıdır.</p><svg class="cloud" viewBox="0 0 412 ${rows * 74 + 8}">${items.map(([k, v], i) => `<path d="M${point(i)} L${point(i % cols ? i - 1 : i)} M${point(i)} L${point(Math.max(0, i - cols))}" stroke="var(--edge)"/>`).join("")}${items.map(([k, v], i) => `<g data-symbol="${k}" data-disabled="${v === null}" role="button" tabindex="0" aria-label="${k}" transform="translate(${point(i)})" class="${tone(v)}"><circle r="${v === null ? 23 : 16 + 19 * Math.sqrt(Math.abs(v) / max)}" style="animation-delay:-${i * 0.33}s"/><text text-anchor="middle" y="4" font-size="${Math.min(11, 57 / k.length)}">${k}</text></g>`).join("")}</svg><div id="coin" class="note" aria-live="polite">${tab === 3 ? "Arşivdeki kol katkılarını görmek için bir düğüm seçin. Güncel piyasa için Pozisyonlar sekmesine geçin." : "Bir düğüm seçin · Fonlama ve ilk 20 satış kademesi seçim anında Binance USDⓈ-M üzerinden okunur."}</div>`, tab === 3 ? labTag() : tag(offline ? "SON KAYIT" : "CANLI"))}</div>`;
 }
 async function coinInfo(el) {
   const s = el.dataset.symbol,
@@ -153,7 +153,7 @@ async function coinInfo(el) {
     .filter((k) => data.agirlik?.[k]?.[s])
     .map((k) => names[k])
     .join(" · ");
-  box.innerHTML = `<strong>${s} · ${pct(days.at(-1).poz[s], true)}</strong> ${arms}<div>Binance sorgulanıyor…</div>`;
+  box.innerHTML = `<strong>${s} · ${pct(Live.book()[s], true)}</strong> ${arms}<div>Binance sorgulanıyor…</div>`;
   const slot = box.lastElementChild;
   const api = "https://fapi.binance.com/fapi/v1/";
   const [f, d] = await Promise.all([

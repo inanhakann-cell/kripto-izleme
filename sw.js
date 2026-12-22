@@ -1,4 +1,4 @@
-const version = "kripto-desk-5";
+const version = "kripto-desk-6";
 const base = [
   "./",
   "index.html",
