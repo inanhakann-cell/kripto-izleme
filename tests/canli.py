@@ -71,6 +71,22 @@ with sync_playwright() as p:
     page.wait_for_timeout(2500)
     assert page.evaluate("()=>{const h=Live.sea.line();return [...Live.sea.balls.values()].every(b=>b.gain>0?b.y<h:b.y>h)}")
     assert page.evaluate("Live.sea.balls.size")==len(book)
+    # 3b. Su yalniz gercek fiyat vurusuyla dalgalanir; yon degistiren coin suyu gecer
+    peak="Math.max(...Live.sea.surface().map(Math.abs))"
+    near=page.evaluate("()=>[...Live.sea.balls].sort((a,b)=>Math.abs(a[1].y-Live.sea.line())-Math.abs(b[1].y-Live.sea.line()))[0][0]")
+    page.wait_for_function(peak+"<0.5",timeout=15000); calm_peak=page.evaluate(peak)
+    page.evaluate("a=>push(...a)",[near,100*(1+move[near])*1.004]); page.wait_for_timeout(60)
+    assert page.evaluate(peak)>calm_peak
+    old=move[near]; move[near]=-old
+    page.evaluate("a=>push(...a)",[near,100*(1-old)]); page.wait_for_timeout(3000)
+    assert page.evaluate("s=>{const b=Live.sea.balls.get(s),z=Live.sea.line();return b.gain>0?b.y<z:b.y>z}",near)
+    want=sum(w*move[s] for s,w in book.items())
+    # 3c. Yukari firlatilan top ekrandan tasmaz
+    page.evaluate("()=>{for(const b of Live.sea.balls.values()){b.free=2;b.vy=-1500}}")
+    for _ in range(6):
+        page.wait_for_timeout(60)
+        assert page.evaluate("[...Live.sea.balls.values()].every(b=>b.y>=b.r)")
+    page.wait_for_timeout(2500)
     # 4. Yaris siralamasi
     order=sorted(book,key=lambda s:-book[s]*move[s])
     page.wait_for_function("s=>document.querySelector('#race5 [data-coin]').dataset.coin===s",arg=order[0],timeout=4000)

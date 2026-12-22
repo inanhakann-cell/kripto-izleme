@@ -310,6 +310,7 @@ const Live = (() => {
     busyPrices = false,
     busyHist = false,
     picked = null,
+    memo = null,
     replay = null,
     liquid = null,
     liqWait = 30000;
@@ -526,10 +527,14 @@ const Live = (() => {
     if (hist?.start !== today()) return [];
     const n = Math.max(...[...hist.series.values()].map((v) => v.length)),
       out = [];
-    for (let i = 0; i < n; i++) {
-      const t = Math.min(hist.start + i * STEP, Date.now()),
-        kz = total(hist.start + i * STEP).kz;
-      if (kz !== null) out.push([t, kz]);
+    if (memo?.hist === hist && memo.data === data) out.push(...memo.out);
+    else {
+      for (let i = 0; i < n; i++) {
+        const t = Math.min(hist.start + i * STEP, Date.now()),
+          kz = total(hist.start + i * STEP).kz;
+        if (kz !== null) out.push([t, kz]);
+      }
+      memo = { hist, data, out: [...out] };
     }
     const now = total().kz;
     if (now !== null && fresh()) out.push([Date.now(), now]);
@@ -583,7 +588,7 @@ const Live = (() => {
   const fit = (cv) => {
     const w = cv.clientWidth,
       h = cv.clientHeight,
-      d = Math.min(2, devicePixelRatio || 1);
+      d = Math.min(3, devicePixelRatio || 1);
     if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) {
       cv.width = Math.round(w * d);
       cv.height = Math.round(h * d);
@@ -594,9 +599,76 @@ const Live = (() => {
     return [c, w, h];
   };
 
+  // Renk karıştırma ve ışıklı küre (bir kez çizilir, sonra kopyalanır)
+  const rgb = (x) => {
+    const h = x.length < 5 ? x.replace(/[0-9a-f]/gi, "$&$&") : x;
+    return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  };
+  const mix = (x, y, k, alpha = 1) => {
+    const p = rgb(x),
+      q = rgb(y);
+    return (
+      "rgba(" +
+      p.map((v, i) => Math.round(v + (q[i] - v) * k)).join() +
+      "," +
+      alpha +
+      ")"
+    );
+  };
+  const spheres = new Map();
+  function sphere(col, r) {
+    const d = Math.min(3, devicePixelRatio || 1),
+      R = Math.round(r * d * 1.12),
+      key = col + R;
+    if (spheres.has(key)) return spheres.get(key);
+    if (spheres.size > 240) spheres.clear();
+    const cv = document.createElement("canvas");
+    cv.width = cv.height = 2 * R + 4;
+    const c = cv.getContext("2d");
+    c.translate(R + 2, R + 2);
+    const g = c.createRadialGradient(-R * 0.36, -R * 0.44, R * 0.05, 0, 0, R);
+    g.addColorStop(0, mix(col, "#ffffff", 0.42));
+    g.addColorStop(0.42, col);
+    g.addColorStop(0.8, mix(col, "#000000", 0.14));
+    g.addColorStop(1, mix(col, "#000000", 0.42));
+    c.fillStyle = g;
+    c.beginPath();
+    c.arc(0, 0, R, 0, 7);
+    c.fill();
+    c.save();
+    c.clip();
+    // Alttan yansıyan ışık
+    const low = c.createRadialGradient(0, R * 1.05, 0, 0, R * 1.05, R * 0.75);
+    low.addColorStop(0, mix(col, "#ffffff", 0.65, 0.5));
+    low.addColorStop(1, mix(col, "#ffffff", 0.65, 0));
+    c.fillStyle = low;
+    c.fillRect(-R, -R, 2 * R, 2 * R);
+    // Keskin parlama
+    c.rotate(-0.5);
+    const top = c.createLinearGradient(0, -R * 0.93, 0, -R * 0.58);
+    top.addColorStop(0, "rgba(255,255,255,.85)");
+    top.addColorStop(1, "rgba(255,255,255,.06)");
+    c.fillStyle = top;
+    c.beginPath();
+    c.ellipse(0, -R * 0.74, R * 0.44, R * 0.17, 0, 0, 7);
+    c.fill();
+    c.restore();
+    spheres.set(key, cv);
+    return cv;
+  }
+
   const Sea = (() => {
     const balls = new Map();
+    const GAP = 5,
+      STEP_S = 1 / 120;
     let sparks = [],
+      drops = [],
+      air = [],
+      surf = [], // su yüzeyinin yüksekliği ve hızı; dalgayı gerçek fiyat vuruşları başlatır
+      flow = [],
+      left = 0,
+      swell = 0,
+      time = 0,
       W = 0,
       H = 0,
       level = 0, // su çizgisi (piksel)
@@ -616,7 +688,9 @@ const Live = (() => {
         if (!b) {
           b = {
             x: W * (0.08 + 0.84 * ((i * 0.618034) % 1)),
-            y: H / 2,
+            y: -30 - i * 14,
+            fresh: true, // yukarıdan sahneye girer
+            free: 2.2, // serbest düşüş: bu sürede su çizgisi zorlanmaz
             vx: 0,
             vy: 0,
             hit: 0,
@@ -627,6 +701,7 @@ const Live = (() => {
         b.home = 0.08 + 0.84 * ((i * 0.618034) % 1);
         b.r = (12 + 14 * Math.sqrt(Math.abs(x.w) / top)) * scale;
         b.w = x.w;
+        if (x.gain && b.gain && x.gain > 0 !== b.gain > 0) b.free = 0.35;
         b.gain = x.gain;
         // Yükseklik = pozisyonun bugünkü getirisi (yön dahil); %6'da doyar
         const own = x.r === null ? 0 : Math.sign(x.w) * x.r;
@@ -644,16 +719,61 @@ const Live = (() => {
       lift += (k - lift) * ease;
       level += (z - level) * ease;
     }
+    const swellAt = (x) =>
+      swell *
+      (Math.sin(x / 62 + time * 1.5) +
+        0.4 * Math.sin(x / 27 - time * 2.1) +
+        0.2 * Math.sin(x / 13 + time * 3.3));
+    function water(x) {
+      const i = Math.max(0, Math.min(surf.length - 1.001, x / GAP)),
+        k = Math.floor(i),
+        l = surf[k] || 0;
+      return level + l + ((surf[k + 1] || 0) - l) * (i - k) + swellAt(x);
+    }
+    function poke(x, power, wide = 3) {
+      const c = Math.round(x / GAP);
+      for (let i = -wide * 2; i <= wide * 2; i++)
+        if (flow[c + i] !== undefined)
+          flow[c + i] += power * Math.exp((-i * i) / (wide * wide));
+    }
+    function splash(b, speed) {
+      const power = Math.min(1, Math.abs(speed) / 620);
+      poke(b.x, Math.sign(speed) * power * 2.6, Math.max(2, b.r / GAP / 1.6));
+      const n = Math.round(4 + 16 * power);
+      for (let i = 0; i < n && drops.length < 160; i++) {
+        const side = i % 2 ? 1 : -1;
+        drops.push({
+          x: b.x + side * b.r * (0.4 + 0.6 * Math.random()),
+          y: water(b.x) - 2,
+          vx: side * (30 + 170 * Math.random() * power),
+          vy: -(90 + 330 * power * (0.35 + 0.65 * Math.random())),
+          r: 0.9 + 2 * Math.random(),
+        });
+      }
+    }
     function pulse(s, gain) {
       const b = balls.get(s);
-      if (!b || !gain) return;
+      if (!b || !gain || calm()) return;
+      const usdMove = gain * base(),
+        force = Math.min(1, Math.abs(usdMove) / 0.06),
+        dir = gain > 0 ? -1 : 1;
       b.hit = 1;
       b.sign = Math.sign(gain);
-      const usdMove = gain * base();
+      b.vy += dir * (40 + 170 * force);
+      const near = Math.exp(-Math.abs(b.y - level) / 70);
+      poke(b.x, dir * (0.25 + 1.5 * force) * near);
+      if (b.y > level)
+        for (let i = 0; i < 2 + 4 * force && air.length < 90; i++)
+          air.push({
+            x: b.x + (Math.random() - 0.5) * b.r * 1.5,
+            y: b.y - b.r * 0.6,
+            r: 1 + 2.4 * Math.random(),
+            p: 7 * Math.random(),
+          });
       if (Math.abs(usdMove) >= 0.005 && sparks.length < 14)
         sparks.push({
           x: b.x,
-          y: b.y - b.r,
+          y: b.y - b.r - 4,
           life: 1,
           text: (usdMove > 0 ? "+" : "−") + num(Math.abs(usdMove)),
           sign: b.sign,
@@ -661,60 +781,134 @@ const Live = (() => {
     }
     const burst = (s) => {
       const b = balls.get(s);
-      if (b) b.heat = 1;
+      if (!b) return;
+      b.heat = 1;
+      if (!calm()) poke(b.x, 4, 5);
     };
-    function step(dt) {
-      const Z = level,
-        list = [...balls.values()];
-      for (const b of list) {
-        if (b === drag?.b) continue;
-        const ty = Z - b.to * lift;
-        b.vx += (b.home * W - b.x) * 1.1 * dt;
-        b.vy += (ty - b.y) * 7 * dt;
-      }
+    function collide(list) {
       for (let i = 0; i < list.length; i++)
         for (let j = i + 1; j < list.length; j++) {
           const p = list[i],
             q = list[j],
             dx = q.x - p.x || 0.01,
             dy = q.y - p.y,
-            d = Math.hypot(dx, dy) || 0.01,
-            over = p.r + q.r + 3 - d;
-          if (over <= 0) continue;
-          const f = over * 0.5,
-            ux = dx / d,
-            uy = dy / d;
-          if (p !== drag?.b) {
-            p.x -= ux * f;
-            p.y -= uy * f * 0.6;
-          }
-          if (q !== drag?.b) {
-            q.x += ux * f;
-            q.y += uy * f * 0.6;
-          }
+            room = p.r + q.r + 2;
+          if (Math.abs(dx) > room || Math.abs(dy) > room) continue;
+          const d = Math.hypot(dx, dy) || 0.01;
+          if (d >= room) continue;
+          const ux = dx / d,
+            uy = dy / d,
+            mp = p === drag?.b ? 0 : 1 / (p.r * p.r),
+            mq = q === drag?.b ? 0 : 1 / (q.r * q.r),
+            all = mp + mq || 1,
+            fix = ((room - d) * 0.6) / all;
+          p.x -= ux * fix * mp;
+          p.y -= uy * fix * mp;
+          q.x += ux * fix * mq;
+          q.y += uy * fix * mq;
+          // Kütleye göre gerçek çarpışma
+          const hit = (q.vx - p.vx) * ux + (q.vy - p.vy) * uy;
+          if (hit >= 0) continue;
+          const push = (-(hit < -60 ? 1.45 : 1) * hit) / all;
+          p.vx -= ux * push * mp;
+          p.vy -= uy * push * mp;
+          q.vx += ux * push * mq;
+          q.vy += uy * push * mq;
         }
-      const damp = Math.exp(-3.2 * dt);
+    }
+    function step(dt) {
+      const list = [...balls.values()],
+        damp = Math.exp(-5.4 * dt),
+        still = calm();
+      time += dt;
       for (const b of list) {
-        if (b !== drag?.b) {
-          b.vx *= damp;
-          b.vy *= damp;
-          b.x += b.vx * dt;
-          b.y += b.vy * dt;
-          // Kazanan su altında, kaybeden su üstünde görünemez
-          if (b.gain > 0) b.y = Math.min(b.y, Z - 3);
-          else if (b.gain < 0) b.y = Math.max(b.y, Z + 3);
-          else b.y += (Z - b.y) * 0.2;
+        b.hit = Math.max(0, b.hit - dt * 2.4);
+        b.heat = Math.max(0, b.heat - dt * 0.6);
+        b.free = Math.max(0, b.free - dt);
+        if (b.y > b.r + 2) b.fresh = false;
+        if (b === drag?.b) continue;
+        const near = Math.exp(-Math.abs(b.y - level) / 60),
+          wave = still ? 0 : (water(b.x) - level) * near,
+          to = level - b.to * lift + wave;
+        b.vx = (b.vx + (b.home * W - b.x) * 5 * dt) * damp;
+        b.vy = (b.vy + (to - b.y) * 24 * dt) * damp;
+        const over = b.y < water(b.x);
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        if (!still && over !== b.y < water(b.x) && Math.abs(b.vy) > 45)
+          splash(b, b.vy);
+        // Kazanan suyun üstünde, kaybeden altında kalır
+        if (!b.free && b.gain) {
+          const edge = level + (b.gain > 0 ? -5 : 5);
+          if (b.gain > 0 ? b.y > edge : b.y < edge)
+            b.y += (edge - b.y) * Math.min(1, dt * 22);
         }
-        b.x = Math.max(b.r + 2, Math.min(W - b.r - 2, b.x));
-        b.y = Math.max(b.r + 2, Math.min(H - b.r - 2, b.y));
-        b.hit = Math.max(0, b.hit - dt * 1.7);
-        b.heat = Math.max(0, b.heat - dt * 0.4);
+      }
+      collide(list);
+      for (const b of list) {
+        const x = Math.max(b.r + 2, Math.min(W - b.r - 2, b.x));
+        if (x !== b.x) b.vx *= -0.4;
+        b.x = x;
+        const y = Math.max(
+          b.fresh ? -1e4 : b.r + 2,
+          Math.min(H - b.r - 2, b.y),
+        );
+        if (y !== b.y) b.vy *= -0.4;
+        b.y = y;
+      }
+      if (still) return;
+      for (let i = 0; i < flow.length; i++)
+        flow[i] =
+          (flow[i] +
+            0.24 *
+              ((surf[i - 1] ?? surf[i]) +
+                (surf[i + 1] ?? surf[i]) -
+                2 * surf[i]) -
+            0.0016 * surf[i]) *
+          0.991;
+      for (let i = 0; i < flow.length; i++) surf[i] += flow[i];
+      for (const p of drops) {
+        p.vy += 980 * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        if (p.vy > 0 && p.y > water(p.x)) {
+          p.dead = true;
+          poke(p.x, 0.1 * p.r, 1);
+        }
+      }
+      for (const p of air) {
+        p.y -= (34 + 16 * p.r) * dt;
+        p.x += Math.sin(time * 6 + p.p) * 14 * dt;
+        p.dead = p.y < water(p.x) + 1;
       }
       for (const s of sparks) {
-        s.y -= 26 * dt;
-        s.life -= dt * 0.75;
+        s.y -= 58 * dt * s.life;
+        s.life -= dt * 1.05;
       }
+      if (drops.some((p) => p.dead)) drops = drops.filter((p) => !p.dead);
+      if (air.some((p) => p.dead)) air = air.filter((p) => !p.dead);
       sparks = sparks.filter((s) => s.life > 0);
+    }
+    function shore(c, off = 0) {
+      c.beginPath();
+      c.moveTo(-4, water(0) + off);
+      for (let x = 0; x <= W + 4; x += 4) c.lineTo(x, water(x) + off);
+    }
+    function stamp3(c, b, col, x, y, flip = 1) {
+      const pic = sphere(col, b.r),
+        // Hız yönünde esneme, çarpınca basılma
+        k = Math.max(
+          -0.13,
+          Math.min(0.13, (Math.abs(b.vy) - Math.abs(b.vx)) / 3200),
+        ),
+        pop = 1 + 0.12 * b.hit * b.hit,
+        w = 2 * b.r * pop * (1 - k),
+        h = 2 * b.r * pop * (1 + k) * flip;
+      c.save();
+      c.translate(x, y);
+      if (flip < 0) c.scale(1, -1);
+      c.drawImage(pic, -w / 2, -Math.abs(h) / 2, w, Math.abs(h));
+      c.restore();
     }
     function draw(cv, t, dt) {
       const [c, w, h] = fit(cv);
@@ -724,77 +918,148 @@ const Live = (() => {
         W = w;
         H = h;
         level = 0;
+        surf = Array(Math.ceil(W / GAP) + 2).fill(0);
+        flow = surf.map(() => 0);
         for (const b of balls.values()) b.x *= kx;
       }
       sync();
-      const still = calm();
+      const still = calm(),
+        alive = replay || fresh();
       if (still) {
         // Hareketi azalt: yerleşim yalnız sonuçlar değişince ve tek seferde yenilenir
         const key = W + [...balls].map(([s, b]) => s + b.to.toFixed(2)).join();
-        if (key !== settled) for (let i = 0; i < 160; i++) step(0.03);
+        if (key !== settled) for (let i = 0; i < 700; i++) step(STEP_S);
         settled = key;
-      } else step(Math.min(0.05, dt));
-      const Z = level,
-        alive = replay || fresh(),
-        rate = ticks.length / 60,
-        amp = still || !alive ? 0 : 2.2 + Math.min(5, rate * 0.35);
-      const wave = (x, k) =>
-        Z +
-        Math.sin(x / 58 + t * (0.9 + k * 0.4) + k * 2) * amp +
-        Math.sin(x / 23 - t * (1.3 + k * 0.3)) * amp * 0.35;
-      for (const k of [1, 0]) {
-        c.beginPath();
-        c.moveTo(0, H);
-        for (let x = 0; x <= W + 6; x += 6) c.lineTo(x, wave(x, k) + k * 5);
-        c.lineTo(W, H);
-        c.closePath();
-        c.globalAlpha = k ? 0.12 : pal.light ? 0.2 : 0.24;
-        c.fillStyle = pal.second;
-        c.fill();
+        swell = 0;
+      } else {
+        // Deniz, piyasa ne kadar hareketliyse o kadar dalgalıdır
+        const rate = ticks.length / 60;
+        swell +=
+          ((alive ? 0.8 + Math.min(2.6, rate * 0.16) : 0) - swell) * 0.02;
+        left = Math.min(0.06, left + dt);
+        for (; left >= STEP_S; left -= STEP_S) step(STEP_S);
       }
-      c.globalAlpha = 0.85;
-      c.strokeStyle = pal.second;
-      c.lineWidth = 1.5;
-      c.beginPath();
-      for (let x = 0; x <= W + 6; x += 6)
-        x ? c.lineTo(x, wave(x, 0)) : c.moveTo(x, wave(x, 0));
-      c.stroke();
-      c.textAlign = "center";
-      c.textBaseline = "middle";
-      for (const [s, b] of balls) {
-        const col =
+      const dark = !pal.light,
+        list = [...balls],
+        colour = (b) =>
           b.gain === null || !alive ? pal.mut : b.gain >= 0 ? pal.up : pal.down;
-        const r = b.r * (1 + 0.1 * b.hit);
-        if (b.hit > 0) {
-          c.globalAlpha = b.hit * 0.8;
-          c.strokeStyle = b.sign > 0 ? pal.up : pal.down;
-          c.lineWidth = 2;
-          c.beginPath();
-          c.arc(b.x, b.y, r + 14 * (1 - b.hit), 0, 7);
-          c.stroke();
-        }
-        if (b.heat > 0) {
-          c.globalAlpha = b.heat;
-          c.strokeStyle = pal.ink;
-          c.lineWidth = 3;
-          c.beginPath();
-          c.arc(b.x, b.y, r + 46 * (1 - b.heat), 0, 7);
-          c.stroke();
-        }
-        c.globalAlpha = 1;
-        c.fillStyle = col;
+      // Su: yüzeyde aydınlık, dipte koyu
+      const deep = c.createLinearGradient(0, level - 6, 0, H);
+      if (dark) {
+        deep.addColorStop(0, mix(pal.second, "#0b1430", 0.55));
+        deep.addColorStop(0.25, mix(pal.second, "#0b1430", 0.72));
+        deep.addColorStop(1, mix(pal.second, "#070c1c", 0.93));
+      } else {
+        deep.addColorStop(0, mix(pal.second, "#ffffff", 0.72));
+        deep.addColorStop(0.3, mix(pal.second, "#ffffff", 0.58));
+        deep.addColorStop(1, mix(pal.second, "#ffffff", 0.22));
+      }
+      c.fillStyle = deep;
+      shore(c);
+      c.lineTo(W + 4, H);
+      c.lineTo(-4, H);
+      c.closePath();
+      c.fill();
+      // Üstteki topların sudaki yansıması
+      c.save();
+      c.clip();
+      for (const [, b] of list) {
+        const y = water(b.x),
+          far = y - b.y;
+        if (far < -b.r) continue;
+        c.globalAlpha = Math.max(0, 0.32 - far / 260);
+        if (c.globalAlpha > 0.02)
+          stamp3(
+            c,
+            b,
+            colour(b),
+            b.x,
+            y + Math.max(b.r * 0.4, far * 0.55),
+            -0.62,
+          );
+      }
+      c.restore();
+      c.globalAlpha = 1;
+      for (const p of air) {
+        c.strokeStyle = dark
+          ? "rgba(214,228,255,.75)"
+          : "rgba(255,255,255,.95)";
+        c.lineWidth = 1;
         c.beginPath();
-        c.arc(b.x, b.y, r, 0, 7);
-        c.fill();
+        c.arc(p.x, p.y, p.r, 0, 7);
+        c.stroke();
+      }
+      for (const [s, b] of list) {
+        const col = colour(b);
+        if (b.hit > 0 && !still) {
+          const k = 1 - b.hit,
+            out = 1 - (1 - k) ** 3;
+          c.globalAlpha = b.hit;
+          c.strokeStyle = b.sign > 0 ? pal.up : pal.down;
+          c.lineWidth = 0.6 + 2.4 * b.hit;
+          c.beginPath();
+          c.arc(b.x, b.y, b.r + 2 + 20 * out, 0, 7);
+          c.stroke();
+        }
+        if (b.heat > 0)
+          for (const k of [1, 0.6]) {
+            c.globalAlpha = b.heat;
+            c.strokeStyle = pal.ink;
+            c.lineWidth = 2.5 * b.heat + 0.5;
+            c.beginPath();
+            c.arc(b.x, b.y, b.r + 70 * k * (1 - b.heat ** 3), 0, 7);
+            c.stroke();
+          }
+        c.globalAlpha = 1;
+        stamp3(c, b, col, b.x, b.y);
         if (s === picked) {
           c.strokeStyle = pal.ink;
-          c.lineWidth = 3;
+          c.lineWidth = 2.5;
+          c.beginPath();
+          c.arc(b.x, b.y, b.r + 3, 0, 7);
           c.stroke();
         }
-        c.fillStyle = pal.light ? "#fff" : "#12130f";
-        const size = Math.max(8, Math.min(r * 0.58, (r * 2.5) / s.length));
+      }
+      // Topların önündeki ince su tabakası ve ışık alan yüzey çizgisi
+      c.globalAlpha = dark ? 0.1 : 0.08;
+      c.fillStyle = dark ? mix(pal.second, "#0b1430", 0.35) : pal.second;
+      shore(c);
+      c.lineTo(W + 4, H);
+      c.lineTo(-4, H);
+      c.closePath();
+      c.fill();
+      c.globalAlpha = 1;
+      c.lineWidth = 1.5;
+      c.strokeStyle = dark ? mix(pal.second, "#ffffff", 0.45) : pal.second;
+      shore(c);
+      c.stroke();
+      c.lineWidth = 3;
+      c.strokeStyle = "#fff";
+      c.lineCap = "round";
+      for (let x = 0; x < W; x += 6) {
+        const tilt = water(x) - water(x + 6);
+        if (tilt < 0.35) continue;
+        c.globalAlpha = Math.min(0.9, tilt * 0.45);
+        c.beginPath();
+        c.moveTo(x, water(x) + 1);
+        c.lineTo(x + 6, water(x + 6) + 1);
+        c.stroke();
+      }
+      c.globalAlpha = 1;
+      c.fillStyle = dark ? mix(pal.second, "#ffffff", 0.6) : pal.second;
+      for (const p of drops) {
+        const l = Math.min(7, Math.abs(p.vy) / 60);
+        c.beginPath();
+        c.ellipse(p.x, p.y, p.r, p.r + l * 0.4, Math.atan2(-p.vx, p.vy), 0, 7);
+        c.fill();
+      }
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      for (const [s, b] of list) {
+        c.fillStyle = pal.light ? "#fff" : "#0c0d0a";
+        const size = Math.max(8, Math.min(b.r * 0.58, (b.r * 2.35) / s.length));
         c.font = "700 " + size + "px system-ui, sans-serif";
-        const money = r > 19 && b.gain !== null;
+        const money = b.r > 19 && b.gain !== null;
         c.fillText(s, b.x, b.y - (money ? size * 0.42 : 0));
         if (money) {
           c.font =
@@ -807,9 +1072,13 @@ const Live = (() => {
           );
         }
       }
-      c.font = "700 13px system-ui, sans-serif";
+      c.font = "700 14px system-ui, sans-serif";
+      c.lineJoin = "round";
+      c.lineWidth = 4;
+      c.strokeStyle = pal.card;
       for (const s of sparks) {
-        c.globalAlpha = Math.min(1, s.life * 1.6);
+        c.globalAlpha = Math.min(1, s.life * 2.4);
+        c.strokeText(s.text, s.x, s.y);
         c.fillStyle = s.sign > 0 ? pal.up : pal.down;
         c.fillText(s.text, s.x, s.y);
       }
@@ -837,6 +1106,7 @@ const Live = (() => {
           hit = at(x, y);
         if (!hit) return;
         drag = { b: hit[1], x, y, t: performance.now() };
+        hit[1].free = 9;
         choose(hit[0]);
         if (e.pointerType === "mouse") cv.setPointerCapture(e.pointerId);
       };
@@ -846,8 +1116,8 @@ const Live = (() => {
         if (!drag) return;
         const now = performance.now(),
           dt = Math.max(8, now - drag.t) / 1000;
-        drag.b.vx = Math.max(-900, Math.min(900, (x - drag.x) / dt));
-        drag.b.vy = Math.max(-900, Math.min(900, (y - drag.y) / dt));
+        drag.b.vx = Math.max(-1500, Math.min(1500, (x - drag.x) / dt));
+        drag.b.vy = Math.max(-1500, Math.min(1500, (y - drag.y) / dt));
         drag.b.x = x;
         drag.b.y = y;
         Object.assign(drag, { x, y, t: now });
@@ -855,9 +1125,20 @@ const Live = (() => {
       cv.onpointerup =
         cv.onpointercancel =
         cv.onpointerleave =
-          () => (drag = null);
+          () => {
+            if (drag) drag.b.free = 2.2;
+            drag = null;
+          };
     }
-    return { draw, pulse, burst, bind, balls, line: () => level };
+    return {
+      draw,
+      pulse,
+      burst,
+      bind,
+      balls,
+      line: () => level,
+      surface: () => surf,
+    };
   })();
 
   function drawDay(cv) {
@@ -922,50 +1203,109 @@ const Live = (() => {
   // ---------- Jarvis küresi ----------
   let mood = "idle",
     level = 0;
+  let gaze = null;
+  addEventListener(
+    "pointermove",
+    (e) => (gaze = { x: e.clientX, y: e.clientY, t: performance.now() }),
+    { passive: true },
+  );
   function drawOrb(cv, t) {
     const [c, w, h] = fit(cv);
     if (!w) return;
-    const R = w * 0.31,
+    const R = w * 0.32,
       still = calm(),
+      voice = Math.abs(Math.sin(t * 9) * Math.sin(t * 3.7)),
       power =
         mood === "listen"
-          ? 0.12 + level * 0.5
+          ? 0.03 + level * 0.3
           : mood === "speak"
-            ? 0.16 + 0.12 * Math.abs(Math.sin(t * 7) * Math.sin(t * 3.1))
+            ? 0.03 + 0.06 * voice
             : mood === "think"
-              ? 0.12
-              : 0.05,
-      speed = mood === "idle" ? 0.8 : mood === "think" ? 4 : 2.4;
+              ? 0.05
+              : 0.02,
+      speed = mood === "idle" ? 1.1 : mood === "think" ? 5 : 3;
     const col = mood === "listen" ? pal.down : pal.second;
-    for (let k = 2; k >= 0; k--) {
-      c.beginPath();
-      for (let i = 0; i <= 60; i++) {
-        const q = (i / 60) * Math.PI * 2,
-          n = still
-            ? 0
-            : Math.sin(q * 3 + t * speed + k) * 0.6 +
-              Math.sin(q * 5 - t * speed * 1.3 + k * 2) * 0.4,
-          r = R * (1 + k * 0.16 + n * power * (1 + k * 0.5));
-        c[i ? "lineTo" : "moveTo"](
-          w / 2 + Math.cos(q) * r,
-          h / 2 + Math.sin(q) * r,
-        );
-      }
-      c.closePath();
-      c.globalAlpha = [1, 0.35, 0.16][k];
-      c.fillStyle = col;
-      c.fill();
+    const lift = still ? 0 : Math.sin(t * 1.7) * h * 0.018;
+    c.translate(w / 2, h / 2 + lift);
+    const glow = c.createRadialGradient(0, 0, R * 0.8, 0, 0, R * 1.55);
+    glow.addColorStop(0, mix(col, col, 0, mood === "idle" ? 0.34 : 0.6));
+    glow.addColorStop(1, mix(col, col, 0, 0));
+    c.fillStyle = glow;
+    c.fillRect(-w / 2, -h / 2 - lift, w, h);
+    c.beginPath();
+    for (let i = 0; i <= 72; i++) {
+      const q = (i / 72) * Math.PI * 2,
+        n = still
+          ? 0
+          : Math.sin(q * 3 + t * speed) * 0.6 +
+            Math.sin(q * 5 - t * speed * 1.3) * 0.4,
+        r = R * (1 + n * power);
+      c[i ? "lineTo" : "moveTo"](Math.cos(q) * r, Math.sin(q) * r);
     }
-    c.globalAlpha = 1;
-    c.fillStyle = pal.light ? "#fff" : "#12130f";
+    c.closePath();
+    const g = c.createRadialGradient(
+      -R * 0.35,
+      -R * 0.45,
+      R * 0.05,
+      0,
+      0,
+      R * 1.05,
+    );
+    g.addColorStop(0, mix(col, "#ffffff", 0.6));
+    g.addColorStop(0.45, col);
+    g.addColorStop(1, mix(col, "#050a1c", 0.55));
+    c.fillStyle = g;
+    c.fill();
+    c.save();
+    c.rotate(-0.5);
+    const top = c.createLinearGradient(0, -R * 0.92, 0, -R * 0.56);
+    top.addColorStop(0, "rgba(255,255,255,.9)");
+    top.addColorStop(1, "rgba(255,255,255,.05)");
+    c.fillStyle = top;
+    c.beginPath();
+    c.ellipse(0, -R * 0.73, R * 0.42, R * 0.15, 0, 0, 7);
+    c.fill();
+    c.restore();
+    // Gözler parmağı ya da imleci izler
+    let gx = 0,
+      gy = 0;
+    if (!still) {
+      if (gaze && performance.now() - gaze.t < 4000) {
+        const box = cv.getBoundingClientRect(),
+          dx = gaze.x - box.left - w / 2,
+          dy = gaze.y - box.top - h / 2,
+          d = Math.hypot(dx, dy) || 1,
+          k = Math.min(1, d / 120);
+        gx = (dx / d) * k;
+        gy = (dy / d) * k;
+      } else if (mood === "think") {
+        gx = Math.sin(t * 2.2);
+        gy = -0.7;
+      } else gx = [0, 0, 0.8, 0, -0.8][Math.floor(t / 1.7) % 5];
+    }
+    c.fillStyle = pal.light ? "#fff" : "#0c0d0a";
     for (const s of [-1, 1]) {
-      const blink = !still && t % 4.6 < 0.13 ? 0.15 : 1;
+      const p = (t % 4.3) / 0.16,
+        blink = !still && p < 1 ? Math.max(0.1, Math.abs(1 - 2 * p)) : 1;
       c.beginPath();
       c.ellipse(
-        w / 2 + s * R * 0.34,
-        h / 2,
-        R * 0.13,
-        R * 0.25 * blink,
+        s * R * 0.33 + gx * R * 0.2,
+        gy * R * 0.18 - R * 0.02,
+        R * 0.12,
+        R * 0.24 * blink,
+        0,
+        0,
+        7,
+      );
+      c.fill();
+    }
+    if (mood === "speak") {
+      c.beginPath();
+      c.ellipse(
+        gx * R * 0.2,
+        R * 0.48,
+        R * 0.2,
+        R * (0.04 + 0.14 * voice),
         0,
         0,
         7,
@@ -1054,6 +1394,26 @@ const Live = (() => {
           usd(w * r * base(), true) +
           "</b>");
   }
+  // Yalnız değişen rakam döner (kilometre sayacı gibi)
+  function roll(el, text, up) {
+    const old = el.textContent;
+    if (old === text) return;
+    if (calm() || replay || old.length !== text.length) {
+      el.textContent = text;
+      return;
+    }
+    el.innerHTML = [...text].map((x) => "<span>" + x + "</span>").join("");
+    [...el.children].forEach((x, i) => {
+      if (text[i] === old[i]) return;
+      x.animate(
+        [
+          { transform: "translateY(" + (up ? 65 : -65) + "%)", opacity: 0 },
+          { transform: "none", opacity: 1 },
+        ],
+        { duration: 300, easing: "cubic-bezier(.16,1,.3,1)" },
+      );
+    });
+  }
   function refresh() {
     ticks = ticks.filter((t) => Date.now() - t < 60000);
     if (tab === 1) return liveRows();
@@ -1064,6 +1424,7 @@ const Live = (() => {
       m1 = $("#liveMode");
     if (usable) {
       const to = kz * base(),
+        was = shown,
         flash = shown !== null && Math.abs(to - shown) >= 0.005 && !replay;
       if (flash && !calm()) {
         el.classList.remove("flash");
@@ -1071,7 +1432,7 @@ const Live = (() => {
         el.classList.add("flash");
       }
       shown = to;
-      el.textContent = usd(to, true);
+      roll(el, usd(to, true), flash && to > was);
       el.className = "live " + tone(to) + (flash && !calm() ? " flash" : "");
       $("#livePct").textContent = pct(kz, true);
     } else {
@@ -1097,7 +1458,7 @@ const Live = (() => {
     drawDay($("#dayLine"));
     pickLine();
     liveArms();
-    if (Date.now() - raceAt > 2500 || replay) liveRace();
+    if (Date.now() - raceAt > (replay ? 350 : 2500)) liveRace();
   }
   function liveArms() {
     if (replay) return;
@@ -1151,6 +1512,12 @@ const Live = (() => {
           e.dataset.coin,
           e.getBoundingClientRect().top,
         ]),
+      ),
+      bars = new Map(
+        [...box.querySelectorAll("[data-coin]")].map((e) => [
+          e.dataset.coin,
+          e.querySelector(".split i").style.width,
+        ]),
       );
     box.innerHTML = pick
       .map(
@@ -1172,6 +1539,14 @@ const Live = (() => {
       .join("");
     if (calm()) return;
     for (const e of box.children) {
+      const line = e.querySelector(".split i");
+      line.animate(
+        [
+          { width: bars.get(e.dataset.coin) || "0%" },
+          { width: line.style.width },
+        ],
+        { duration: 420, easing: "cubic-bezier(.16,1,.3,1)" },
+      );
       const was = old.get(e.dataset.coin),
         now = e.getBoundingClientRect().top;
       if (was === undefined && old.size)
@@ -1680,7 +2055,7 @@ const Live = (() => {
     painted = 0;
   function frame(now) {
     requestAnimationFrame(frame);
-    if (document.hidden || now - prev < (calm() ? 1000 : 24)) return;
+    if (document.hidden || now - prev < (calm() ? 1000 : 14)) return;
     const dt = (now - prev) / 1000;
     prev = now;
     if (!pal.up) palette();
@@ -1693,7 +2068,7 @@ const Live = (() => {
       }
       const box = cv.getBoundingClientRect();
       if (box.bottom > 0 && box.top < innerHeight) Sea.draw(cv, t, dt);
-      if (replay && now - painted > 90) {
+      if (replay && now - painted > 45) {
         painted = now;
         refresh();
       }
