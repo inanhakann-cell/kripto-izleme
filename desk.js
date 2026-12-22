@@ -16,7 +16,10 @@ const pct = (n, signed = false) =>
         "%" +
         num(Math.abs(100 * n))
       : "—",
-  usd = (n) => (ok(n) ? num(n) + " $" : "—"),
+  usd = (n, signed = false) =>
+    ok(n)
+      ? (n < 0 ? "−" : signed && n > 0 ? "+" : "") + num(Math.abs(n)) + " $"
+      : "—",
   tone = (n) => (!ok(n) || !n ? "" : n > 0 ? "up" : "down");
 const day = 86400000,
   stamp = (s) => Date.parse(s + "T00:00:00Z"),
@@ -44,7 +47,7 @@ const icon = (d) =>
   '"/></svg>';
 const tabs = ["Genel bakış", "Pozisyonlar", "Güvenlik", "Simülasyon"],
   titles = [
-    "Uçuş paneli",
+    "Genel bakış",
     "Açık pozisyonlar",
     "Risk ve yürütme",
     "Simülasyon kokpiti",
@@ -77,7 +80,8 @@ let tab = 0,
   query = "",
   busy = false,
   offline = false,
-  historyBusy = false;
+  historyBusy = false,
+  more = false;
 let data,
   days = [],
   m,
@@ -88,9 +92,10 @@ let data,
   published;
 const updateTime = () => {
   if (tab !== 3)
-    $("#time").textContent = ok(published)
-      ? "Son veri yayını · " + clocks(published)
-      : "Kayıt ölçümü · " + clocks(Date.parse(data?.kaydedici?.olcum));
+    $("#time").textContent =
+      "Son veri: " + clocks(published ?? Date.parse(data?.kaydedici?.olcum)) +
+      (tab === 0 ? ". Gün içi alarmlar Telegram'a gelir." : "");
+  verdict();
 };
 const wait = "Miks özeti henüz yayımlanmadı.";
 const row = (key, val, cls = "") =>
@@ -167,39 +172,152 @@ function snapshot(d) {
 function balance(isMix) {
   const val = isMix ? m?.net_getiri : a.at(-1)?.[1],
     cap = isMix ? m?.sermaye : 1000,
-    delta = isMix ? m?.gunluk_getiri : days.at(-1)?.portfoy_kz;
-  const total = isMix ? m?.bakiye : ok(val) ? cap * (1 + val) : null;
-  const title =
-    '<div class="between"><div class="flex"><i class="dot ' +
-    (isMix ? "second" : "up") +
-    '"></i><h2>' +
-    (isMix ? "Miks 1×" : "Aşama 1") +
-    "</h2></div><small>" +
-    (isMix && !m ? "Planlanan 2.500 $" : "Başlangıç " + usd(cap)) +
-    "</small></div>";
+    delta = isMix ? m?.gunluk_getiri : days.at(-1)?.portfoy_kz,
+    total = isMix ? m?.bakiye : ok(val) ? cap * (1 + val) : null;
   return (
-    '<article class="balance">' +
-    title +
+    '<article class="balance"><div><h2><i class="key ' +
+    (isMix ? "second" : "") +
+    '"></i>' +
+    (isMix ? "Miks 1×" : "Aşama 1") +
+    "</h2><small>" +
+    (isMix && !m ? "Planlanan 2.500 $" : usd(cap) + " ile başladı") +
+    "</small></div>" +
     (isMix && !m
-      ? radar()
-      : '<div class="value"><b class="large">' +
+      ? "<p>" + wait + "</p>"
+      : '<div class="sum"><b class="large">' +
         usd(total) +
-        '</b><b class="pill ' +
+        '</b><span class="' +
         tone(val) +
         '">' +
+        usd(ok(total) && ok(cap) ? total - cap : null, true) +
+        " (" +
         pct(val, true) +
-        '</b></div><div class="sub"><span>Net K/Z <b class="' +
-        tone(val) +
-        '">' +
-        usd(ok(total) && ok(cap) ? total - cap : null) +
-        '</b></span><span>Günlük <b class="' +
+        ')</span></div><small class="last">Son gün <b class="' +
         tone(delta) +
         '">' +
         pct(delta, true) +
-        "</b></span><span>" +
-        esc(isMix ? m.tarih : days.at(-1)?.tarih) +
-        "</span></div>") +
+        "</b></small>") +
     "</article>"
+  );
+}
+function issues() {
+  const k = data?.kaydedici,
+    at = published ?? Date.parse(k?.olcum),
+    list = [];
+  if (offline) list.push("Panel güncel veriyi alamadı, son kayıt gösteriliyor.");
+  if (!ok(at) || Date.now() - at > 26 * 3600000)
+    list.push("Gece verisi gecikti. Son kayıt: " + clocks(at) + ".");
+  if (k?.durum !== "aktif") list.push("Veri kaydedici aktif görünmüyor.");
+  if (!m) list.push(wait);
+  else {
+    if (m.sigorta !== "normal") list.push("Miks sigortası: " + m.sigorta + ".");
+    if (m.uyari !== "normal") list.push("Miks kayma koruması: " + m.uyari + ".");
+    if (m.hata_sayisi !== 0) list.push("Miks hata sayısı: " + (m.hata_sayisi ?? "bilinmiyor") + ".");
+    if (m.ws !== "iyi") list.push("Miks canlı veri bağlantısı: " + (m.ws ?? "bilinmiyor") + ".");
+  }
+  if (days.at(-1)?.kilit?.stabil) list.push("Stabil coin kilidi devrede.");
+  return list;
+}
+function verdict() {
+  if (tab !== 0 || !data) return;
+  const list = issues();
+  $("h1").textContent = list.length
+    ? list.length + " konuya bakmak gerekiyor"
+    : "Gece kaydında sorun yok";
+  $("h1").className = list.length ? "warn" : "";
+  const box = $("#issues");
+  if (box)
+    box.innerHTML = list.map((x) => "<li>" + esc(x) + "</li>").join("");
+}
+function trial() {
+  const n = m?.gates?.gun,
+    done = ok(n) ? Math.min(42, Math.max(0, n)) : 0;
+  return card(
+    "Miks deneme süresi",
+    '<div class="days" role="img" aria-label="42 günün ' +
+      done +
+      ' tanesi tamamlandı">' +
+      Array.from(
+        { length: 42 },
+        (_, i) => '<i class="' + (i < done ? "on" : "") + '"></i>',
+      ).join("") +
+      "</div><p>" +
+      (ok(n)
+        ? n < 42
+          ? "42 başarılı günün " + n + " tanesi tamam, " + (42 - n) + " gün kaldı."
+          : "42 günlük deneme tamamlandı."
+        : wait) +
+      " Gerçek parayı değerlendirmek için 180 gün gerekir; geçiş otomatik olmaz.</p>",
+    '<b class="big">' + (ok(n) ? n : "—") + " / 42</b>",
+  );
+}
+function book5() {
+  const list = positionsNow();
+  if (!list.length) return card("Pozisyonlar", "<p>Açık pozisyon yok.</p>");
+  const long = list.reduce((n, [, w]) => n + Math.max(w, 0), 0),
+    short = list.reduce((n, [, w]) => n + Math.max(-w, 0), 0),
+    top = Math.abs(list[0][1]);
+  return card(
+    "Aşama 1 pozisyonları",
+    '<div class="bias"><i style="width:' +
+      (100 * long) / (long + short) +
+      '%"></i></div><div class="between ends"><span>Yükseliş <b class="up">' +
+      pct(long) +
+      '</b></span><span>Düşüş <b class="down">' +
+      pct(short) +
+      "</b></span></div>" +
+      list
+        .slice(0, 5)
+        .map(
+          ([k, w]) =>
+            '<div class="line"><span>' +
+            esc(k) +
+            "</span>" +
+            split(w, top) +
+            '<b class="' +
+            tone(w) +
+            '">' +
+            pct(w, true) +
+            "</b></div>",
+        )
+        .join("") +
+      '<button class="wide" data-tab="1">' +
+      list.length +
+      " pozisyonun tümünü gör</button>",
+  );
+}
+const split = (v, max) => {
+  const w = ok(v) && max ? Math.min(50, (50 * Math.abs(v)) / max) : 0;
+  return (
+    '<span class="split" aria-hidden="true"><i class="' +
+    tone(v) +
+    '" style="width:' +
+    w +
+    "%;" +
+    (v < 0 ? "right" : "left") +
+    ':50%"></i></span>'
+  );
+};
+function guard() {
+  const loss = pool().loss,
+    bp = m?.kayma_bp;
+  return card(
+    "Miks korumaları",
+    row(
+      "Havuz sigortası<small>Zirveden %20 düşüşte satar</small>",
+      m ? esc(m.sigorta) : "—",
+      m && m.sigorta !== "normal" ? "down" : "",
+    ) +
+      row(
+        "Havuz düşüşü<small>Sınır %20</small>",
+        ok(loss) ? "%" + num(loss) : "Veri gelmedi",
+      ) +
+      row(
+        "İşlem kayması<small>24 bp uyarı, 32 bp duruş</small>",
+        ok(bp) ? num(bp, 1) + " bp" : "Henüz ölçülmedi",
+        ok(bp) ? (bp >= 32 ? "down" : bp >= 24 ? "warn" : "") : "",
+      ) +
+      '<button class="wide" data-tab="2">Güvenlik ayrıntıları</button>',
   );
 }
 function chart() {
@@ -225,7 +343,10 @@ function chart() {
   const values = pts.map((p) => p[1]),
     max = Math.max(0, ...values),
     min = Math.min(0, ...values),
-    pad = (max - min || 0.01) * 0.13;
+    pad = (max - min || 0.01) * 0.13,
+    raw = (max - min || 0.01) / 3,
+    mag = 10 ** Math.floor(Math.log10(raw)),
+    step = [1, 2, 5, 10].find((k) => k * mag >= raw) * mag;
   const X = (t) => 6 + ((t - start) / (end - start || day)) * (R - 6),
     Y = (v) => 12 + ((max + pad - v) / (max - min + 2 * pad)) * (B - 12);
   let svg =
@@ -233,7 +354,7 @@ function chart() {
     W +
     " " +
     H +
-    '"><defs><linearGradient id="area" x2="0" y2="1"><stop stop-color="var(--up)" stop-opacity=".15"/><stop offset="1" stop-color="var(--up)" stop-opacity="0"/></linearGradient></defs>';
+    '"><defs><linearGradient id="area" x2="0" y2="1"><stop stop-color="var(--first)" stop-opacity=".12"/><stop offset="1" stop-color="var(--first)" stop-opacity="0"/></linearGradient></defs>';
   const label = (x, y, s, align = "start") =>
     '<text x="' +
     x +
@@ -244,16 +365,17 @@ function chart() {
     '" font-size="11" fill="var(--mut)">' +
     s +
     "</text>";
-  for (let i = 0; i <= 4; i++) {
-    const v = min + ((max - min || 0.01) * i) / 4;
-    if (max === min && i) break;
+  for (let i = Math.ceil((min - pad) / step); i * step <= max + pad; i++) {
+    const v = i * step;
     svg +=
       '<path d="M6 ' +
       Y(v) +
       "H" +
       R +
       '" stroke="var(--edge)" stroke-dasharray="' +
-      (v ? "3 4" : "0") +
+      "0" +
+      '" stroke-width="' +
+      (v ? 1 : 2) +
       '"/>' +
       label(W - 1, Y(v) + 4, pct(v), "end");
   }
@@ -266,7 +388,7 @@ function chart() {
     }
   }
   groups.forEach((g, i) => {
-    const col = i ? "var(--second)" : "var(--up)";
+    const col = i ? "var(--second)" : "var(--first)";
     for (let j = 0; j < g.length; j++) {
       let k = j;
       while (k + 1 < g.length && g[k + 1][0] - g[k][0] === day) k++;
@@ -332,36 +454,44 @@ function chart() {
   box.onpointerleave = () => (tip.hidden = true);
 }
 function arms() {
-  const last = days.at(-1);
+  const last = days.at(-1),
+    list = Object.entries(names).map(([k, n]) => {
+      const w = data.agirlik?.[k];
+      return {
+        n,
+        v: last?.kol_kz?.[k],
+        gross: w
+          ? Object.values(w)
+              .filter(ok)
+              .reduce((s, v) => s + Math.abs(v), 0) / 4
+          : null,
+      };
+    }),
+    top = Math.max(...list.map((x) => (ok(x.v) ? Math.abs(x.v) : 0)));
   return card(
-    "Strateji kolları",
-    '<div class="between"><small>Brüt ağırlık</small><small>Günlük kol getirisi</small></div>' +
-      Object.entries(names)
-        .map(([k, n]) => {
-          const w = data.agirlik?.[k],
-            gross = w
-              ? Object.values(w)
-                  .filter(ok)
-                  .reduce((s, v) => s + Math.abs(v), 0) / 4
-              : null,
-            g = last?.kol_kz?.[k];
-          return (
-            '<div class="arm"><div class="between"><span>' +
-            n +
-            " <small>" +
-            pct(gross) +
-            '</small></span><b class="' +
-            tone(g) +
-            '">' +
-            pct(g, true) +
-            "</b></div>" +
-            bar(gross, 0.25, "second") +
-            "</div>"
-          );
-        })
-        .join("") +
-      '<p class="figfoot">Her kola %25 sermaye ayrılır. Çubuklar netleştirme öncesi kullanımı gösterir.</p>',
-    tag("Aşama 1"),
+    "Hangi strateji ne yaptı",
+    list
+      .map(
+        (x) =>
+          '<div class="line wide-name"><span>' +
+          x.n +
+          "<small>" +
+          (x.gross === 0 ? "Pozisyon yok" : "Sermaye " + pct(x.gross)) +
+          "</small></span>" +
+          split(x.v, top) +
+          '<b class="' +
+          tone(x.v) +
+          '">' +
+          pct(x.v, true) +
+          "</b></div>",
+      )
+      .join("") +
+      '<p class="figfoot">Portföyün günlük sonucu bu dördünün ortalamasıdır: <b class="' +
+      tone(last?.portfoy_kz) +
+      '">' +
+      pct(last?.portfoy_kz, true) +
+      "</b></p>",
+    "<small>Aşama 1, " + date(stamp(last?.tarih)) + "</small>",
   );
 }
 function gates() {
@@ -392,7 +522,8 @@ function gates() {
 }
 function positions() {
   const p = days.at(-1)?.poz || {},
-    old = days.at(-2)?.poz;
+    old = days.at(-2)?.poz,
+    top = Math.max(0, ...Object.values(p).filter(ok).map(Math.abs));
   return (
     Object.entries(p)
       .filter(
@@ -406,17 +537,23 @@ function positions() {
       .map(([k, v]) => {
         const diff = old ? v - (old[k] ?? 0) : null;
         return (
-          '<div class="positions"><strong>' +
+          '<div class="line pos"><span>' +
           esc(k) +
-          '</strong><span class="' +
+          "<small>" +
+          (v > 0 ? "Uzun" : "Kısa") +
+          "</small></span>" +
+          split(v, top) +
+          '<b class="' +
           tone(v) +
           '">' +
-          (v > 0 ? "Uzun" : "Kısa") +
-          "</span><b><small>Net ağırlık</small>" +
           pct(v, true) +
-          "</b><b><small>Günlük fark</small>" +
-          (ok(diff) ? num(100 * diff) + " puan" : "—") +
-          "</b></div>"
+          "<small>" +
+          (ok(diff)
+            ? Math.abs(diff) < 0.00005
+              ? "değişmedi"
+              : (diff < 0 ? "−" : "+") + num(Math.abs(100 * diff)) + " puan"
+            : "—") +
+          "</small></b></div>"
         );
       })
       .join("") || "<p>Eşleşen pozisyon yok.</p>"
@@ -424,9 +561,9 @@ function positions() {
 }
 function book() {
   return card(
-    "Net pozisyonlar",
+    "Aşama 1 pozisyonları",
     seg("side", ["Tümü", "Uzun", "Kısa"], side) +
-      '<div class="positions labels"><span>Varlık</span><span>Yön</span><span>Net ağırlık</span><span>Günlük fark</span></div><div id="rows">' +
+      '<p class="hint">Portföydeki pay ve bir önceki güne göre değişim. Uzun yükselişten, kısa düşüşten kazanır.</p><div id="rows">' +
       positions() +
       "</div>",
     '<input type="search" aria-label="Varlık ara" placeholder="Varlık ara" value="' +
@@ -486,7 +623,7 @@ function health() {
         ok(k?.disk_yuzde) ? "%" + num(k.disk_yuzde, 1) : "—",
       ) +
       row(
-        "Miks · WebSocket",
+        "Miks · WebSocket (gece ölçümü)",
         esc(m?.ws),
         m?.ws === "iyi" ? "up" : m ? "warn" : "",
       ) +
@@ -549,6 +686,7 @@ function render() {
   clearInterval(orbitTimer);
   orbitTimer = null;
   $("h1").textContent = titles[tab];
+  $("h1").className = "";
   $("nav").innerHTML = tabs
     .map(
       (n, i) =>
@@ -568,15 +706,15 @@ function render() {
       : "Kayıt ölçümü · " + clocks(Date.parse(data?.kaydedici?.olcum));
   updateTime();
   $("#state").className =
-    "badge " + (tab === 3 || offline ? "warn" : data ? "up" : "");
+    "badge " + (tab === 3 || offline ? "warn" : "");
   $("#state").innerHTML =
     tab === 3
-      ? "SİMÜLASYON"
+      ? "Simülasyon"
       : offline
-        ? "ÇEVRİMDIŞI · SON KAYIT"
+        ? "Çevrimdışı, son kayıt"
         : data
-          ? '<i class="pulse"></i> CANLI · SANAL DEFTER'
-          : "BAĞLANIYOR";
+          ? "Sanal para"
+          : "Bağlanıyor";
   const box = $("#app");
   box.className = "stack";
   if (tab === 3) {
@@ -603,8 +741,8 @@ function render() {
     box.innerHTML =
       '<div class="grid">' +
       "<div class=stack>" +
-      universe() +
       book() +
+      universe() +
       "</div>" +
       '<div class="stack">' +
       arms() +
@@ -615,25 +753,33 @@ function render() {
   }
   const g = days.at(-1);
   box.innerHTML =
-    '<div class="grid"><div class="stack"><div class="pair">' +
+    '<ul id="issues"></ul><div class="grid"><div class="stack"><div class="ledger">' +
     balance(false) +
     balance(true) +
     "</div>" +
-    '<button id="flip">Aşama 1 ↔ Miks 1×</button>' +
-    tracking() +
-    orbital() +
-    (m ? card("Karar radarı", radar()) : "") +
     card(
-      "Birikimli net getiri",
-      '<div class="legend"><span><i class="up"></i>Aşama 1</span><span><i class="second" style="border-top-style:dashed"></i>Miks 1×' +
-        (!m ? " · bekleniyor" : "") +
-        '</span></div><div class="chart"></div><p class="figfoot">Başlangıç sermayesine göre yüzde değişim · UTC kapanışları. ' +
-        (m ? "Miks için yalnız erişilen günlük kayıtlar gösterilir." : "") +
-        "</p>",
-      seg("range", ["Tümü", "30 G", "7 G"], range),
+      "Başlangıçtan bugüne",
+      '<div class="legend"><span><i></i>Aşama 1</span><span class="second"><i style="border-top-style:dashed"></i>Miks 1×' +
+        (!m ? " (bekleniyor)" : "") +
+        '</span></div><div class="chart"></div>',
+      seg("range", ["Tümü", "30 gün", "7 gün"], range),
     ) +
+    trial() +
+    guard() +
+    '</div><div class="stack side">' +
+    arms() +
+    book5() +
+    '</div></div><details id="more"' +
+    (more ? " open" : "") +
+    "><summary>Teknik ayrıntılar" +
+    icon("M6 9l6 6 6-6") +
+    '</summary><div class="grid"><div class="stack">' +
+    orbital() +
     flow() +
     blackBox() +
+    '</div><div class="stack side">' +
+    card("Karar saati", radar()) +
+    instruments() +
     card(
       "Son günlük karar",
       row(
@@ -649,14 +795,12 @@ function render() {
         row("Fonlama etkisi", pct(g?.ayrisim?.fonlama_etkisi, true)) +
         row("Kayma ve maliyet", pct(g?.ayrisim?.kayma_ve_maliyet)) +
         '<p class="figfoot">Miks sanal komisyonu spotta 10 bp, vadelide 5 bp. Gerçek hesapla doğrulanmadı.</p>',
-      tag(esc(g?.tarih)),
+      "<small>" + esc(g?.tarih) + "</small>",
     ) +
-    '</div><div class="stack side">' +
-    instruments() +
-    arms() +
-    gates() +
     health() +
-    "</div></div>";
+    "</div></div></details>";
+  $("#more").ontoggle = (e) => (more = e.target.open);
+  verdict();
   chart();
   tickClock();
   streamDesk();
@@ -667,7 +811,7 @@ function theme(light) {
   document.documentElement.classList.toggle("light", light);
   document.querySelector("meta[name=theme-color]").content = light
     ? "#ffffff"
-    : "#101316";
+    : "#141412";
   save("desk-light", light);
   $("#theme").innerHTML = icon(
     light

@@ -13,6 +13,8 @@ with sync_playwright() as p:
     page.add_init_script("window.WebSocket = class {constructor(){throw Error('offline')}}")
     page.set_default_timeout(2500)
     page.goto("https://desk.test/")
+    page.wait_for_selector(".balance",timeout=4000)
+    page.locator("#more summary").click()
     page.wait_for_selector(".orb",timeout=4000)
     if os.environ.get("SHOTS"):page.screenshot(path="/tmp/start.png")
     for width in [390,320,768,1440]:

@@ -65,6 +65,26 @@ with sync_playwright() as runner:
     page.wait_for_function("crash>=34")
     assert "ay başı" in page.locator("#cold").inner_text()
     page.locator("nav button").first.click()
+    # Telefonda iki bakiye de kaydirmadan gorunur
+    page.set_viewport_size(dict(width=390,height=844))
+    for i in range(2):
+        r=page.locator(".balance").nth(i).bounding_box()
+        assert r["x"]>=0 and r["x"]+r["width"]<=390 and r["y"]+r["height"]<=500,r
+    # Baslik yalniz gercekten temiz kayitta "sorun yok" der
+    fresh="v=>{published=Date.now();offline=false;snapshot({...data,kaydedici:{...data.kaydedici,durum:'aktif'},miks:{...data.miks,sigorta:'normal',uyari:'normal',hata_sayisi:0,ws:'iyi',...v}});render()}"
+    base=page.evaluate("JSON.stringify(data)")
+    page.evaluate(fresh,{})
+    if not state["gunler"][-1].get("kilit",{}).get("stabil"):
+        assert "sorun yok" in page.locator("h1").inner_text()
+    for bad in [{"ws":"koptu"},{"hata_sayisi":2},{"hata_sayisi":None},{"sigorta":"satış"},{"uyari":"durdu"}]:
+        page.evaluate(fresh,bad)
+        assert "sorun yok" not in page.locator("h1").inner_text(),bad
+        assert page.locator("#issues li").count()>=1
+    page.evaluate(fresh,{})
+    page.evaluate("()=>{published=Date.now()-27*3600000;verdict()}")
+    assert "gecikti" in page.locator("#issues").inner_text()
+    page.evaluate("b=>{published=null;snapshot(JSON.parse(b));render()}",base)
+    page.locator("#more summary").click()
     page.locator("[data-node]").first.click()
     assert "BTC Trend" in page.locator("#detail").inner_text()
     for value in [None,{},{"tarih":None}]:
@@ -102,6 +122,7 @@ with sync_playwright() as runner:
     page.locator("[data-cost]").last.click()
     assert all(a>b for a,b in zip(normal,page.evaluate("series.at(-1)")))
     page.keyboard.press("1")
+    page.locator("#more summary").click()
     page.locator("[data-log]").first.click()
     assert "pozisyon" in page.locator("#logInfo").inner_text()
     page.keyboard.press("2")
