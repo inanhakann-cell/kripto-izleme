@@ -1442,7 +1442,7 @@ const Live = (() => {
       $("#livePct").textContent = "";
     }
     m1.className = "mode " + (replay ? "again" : streaming() ? "on" : "");
-    m1.textContent = replay
+    const mode = replay
       ? "Tekrar, saat " + clock(replay.t)
       : !usable
         ? lastRest
@@ -1450,8 +1450,9 @@ const Live = (() => {
           : "Canlı fiyatlar yükleniyor"
         : !current()
           ? "Son bilinen pozisyonlarla, yeni karar bekleniyor"
-          : (streaming() ? "Bugün, şu an canlı" : "Bugün, dakikada bir") +
+          : (streaming() ? "Bugün canlı" : "Bugün, dakikada bir") +
             (missing ? ", " + missing + " coin fiyatsız" : "");
+    m1.textContent = "Aşama 1 · " + mode;
     $("#play span").textContent = replay ? "Canlıya dön" : "Günü oynat";
     $("#play").disabled = !replay && hist?.start !== today();
     $("#axisEnd").textContent = "şimdi " + clock(Date.now());

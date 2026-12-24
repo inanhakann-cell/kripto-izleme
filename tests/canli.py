@@ -97,15 +97,16 @@ with sync_playwright() as p:
     assert len(arms)==4 and page.locator("#armFoot").inner_text().startswith("Bugün canlı")
     # 6. Pozisyonlar bugunku karardan gelir (dunku defterden degil)
     assert page.evaluate("Object.fromEntries(positionsNow())").keys()==book.keys()
+    assert page.locator("#liveMode").inner_text().startswith("Aşama 1")  # canli rakam hangi sistemin
     # 7. Gunu oynat gercek 5 dakikalik fiyatlari kullanir, sonra canliya doner
     if time.time()*1000-start>1200000:
         page.wait_for_function("!document.querySelector('#play').disabled")
         page.locator("#play").click()
-        page.wait_for_function("document.querySelector('#liveMode').textContent.startsWith('Tekrar')")
+        page.wait_for_function("document.querySelector('#liveMode').textContent.includes('Tekrar')")
         got,exp=page.evaluate("()=>{const t=Live.replay.t;return [Live.total(t).kz,Live.curve().filter(p=>p[0]<=t).at(-1)?.[1]??0]}")
         assert abs(got)<=abs(want)+1e-6 and abs(got-exp)<=abs(want)*0.2+1e-9
         page.locator("#play").click()
-        page.wait_for_function("!document.querySelector('#liveMode').textContent.startsWith('Tekrar')")
+        page.wait_for_function("!document.querySelector('#liveMode').textContent.includes('Tekrar')")
     # 8. Jarvis: gercek sayilar baglamda, cevap duz metin
     page.locator(".jbar").click()
     page.locator("#jtext").fill("Bugün nasıl?")
