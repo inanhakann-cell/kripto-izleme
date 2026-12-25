@@ -412,6 +412,15 @@
         flex: 1;
         justify-content: center;
       }
+      .sef { margin-top: 16px; }
+      .sef .badge { color: var(--warn); }
+      .sef-alt { color: var(--mut); font-size: 13px; margin-bottom: 12px; }
+      .sef table { width: 100%; border-collapse: collapse; font-size: 13px; }
+      .sef th, .sef td { text-align: right; padding: 10px 4px; border-top: 1px solid var(--edge); }
+      .sef td { white-space: nowrap; }
+      .sef th { color: var(--mut); font-weight: 500; }
+      .sef th:first-child, .sef td:first-child { text-align: left; white-space: normal; }
+      .sef tr.sec td { color: var(--warn); font-weight: 600; }
       .note {
         padding: 14px;
         background: var(--well);
@@ -604,6 +613,21 @@
       </div>
       <div id="alert" role="status"></div>
       <div id="app">Veriler okunuyor…</div>
+      <article class="sef" aria-label="Emir Şefi araştırma sonucu">
+        <div class="head between"><h2>Emir Şefi</h2><span class="badge">Şartlı</span></div>
+        <p class="sef-alt">Dört kolun isteğini tek emir listesinde toplar. Geçmiş test (2020-03 – 2026-11); canlıda çalışmıyor.</p>
+        <table>
+          <thead><tr><th>Kurulum</th><th>Yıllık</th><th>Sharpe</th><th>Düşüş</th><th>Karar</th></tr></thead>
+          <tbody>
+            <tr><td>Bugünkü 4 ayrı kol</td><td>%22,3</td><td>1,39</td><td>−%13</td><td>kıyas</td></tr>
+            <tr><td>Birleştir</td><td>%23,5</td><td>1,45</td><td>−%13</td><td>kıyas</td></tr>
+            <tr class="sec"><td>+ Komisyon kapısı</td><td>%23,8</td><td>1,55</td><td>−%12</td><td>şartlı</td></tr>
+            <tr><td>+ Para dağıtıcı</td><td>%25,9</td><td>1,34</td><td>−%15</td><td>ret</td></tr>
+            <tr><td>+ Fırsatçı çıkış</td><td>%17,2</td><td>1,31</td><td>−%12</td><td>ret</td></tr>
+          </tbody>
+        </table>
+        <div class="note">Kazanç daha az komisyondan geliyor ve istatistik olarak kesin değil. Geçmiş test gelecek getiriyi göstermez.</div>
+      </article>
       <footer class="between">
         <span>Sanal izleme. Gerçek emir gönderilmez.</span>
         <div class="flex">
