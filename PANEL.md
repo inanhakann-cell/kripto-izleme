@@ -49,6 +49,9 @@ Masaüstü (Windows): https://github.com/inanhakann-cell/kripto-izleme/releases/
 ## Açık işlemler kartı
 Kokpitin altında, salt okunur. Üstte son 03:05 kararının kayan şeridi var: açılan (▲/▼), yön değiştiren (⇄) ve kapanan (✕) pozisyonlar. Altta açık pozisyonların sabit tablosu var: yön, ağırlık, giriş günü, canlı K/Z ve katkı; satırlar katkıya göre sıralı. Bir satıra dokununca grafik ve röntgen açılır. Emir verme alanı yok: panel bilinçli olarak salt okunurdur.
 
+## Emir Şefi kartı
+Sayfanın altında, sabit bilgi kartı: araştırma sonucu (geçmiş test, ŞARTLI). Canlı veri değildir, emir ya da kural değiştirmez. Kaynak: `arac-evrak` `borsa-asistan/docs/arastirma-raporu.md`.
+
 ## Kol detayı ve kaydedici rozeti
 - Kol detay satırları tıklanabilir: grafik + "Neden bu pozisyon?" o coine döner, sayfa grafiğe kayar.
 - Başlık altında canlı "N Long (±%) · M Short (±%)" özeti (kola katkı = ağırlık × canlı getiri).
